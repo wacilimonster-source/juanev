@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>视觉算法生态平台 · 需求优化与缺陷修复原型（合体版）</title>
+<style>
+  :root {
+    /* 1. 产品主题 Token（雄安视觉算法生态平台） */
+    --brand: #0E5DD8;
+    --brand-h: #0B4FC0;
+    --brand-soft: #EAF2FE;
+    --ink: #1E293B;
+    --ink-2: #475569;
+    --ink-3: #94A3B8;
+    --bg: #F5F7FA;
+    --surface: #FFFFFF;
+    --line: #E8ECF2;
+    --border: #D5DCE6;
+    --radius: 4px;
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* 2. 原型评审框架 Token（全局统一，保持不变） */
+    --annot: #E11D48;
+    --diff-add: #059669;
+    --diff-add-bg: #ECFDF5;
+    --diff-mod: #E11D48;
+    --diff-mod-bg: #FFF1F2;
+    --diff-del-ink: #94A3B8;
+    --diff-del-bg: #F8FAFC;
+    --demo: #7C3AED;
+    --demo-bg: #F5F3FF;
+    --bar-bg: #0F172A;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.6 var(--font-sans);
+    padding-bottom: 76px;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  [hidden] { display: none !important; }
+
+  /* ================= 业务框架（顶栏 / 侧栏 / 主内容区） ================= */
+  .app-top {
+    height: 56px;
+    background: var(--brand);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .top-plat {
+    margin-left: 16px;
+    padding: 4px 12px;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.16);
+    font-size: 13px;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .top-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .tenant-chip {
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .user-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .user-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--brand);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .app-shell {
+    display: flex;
+    min-height: calc(100vh - 56px);
+  }
+  .sider {
+    width: 220px;
+    flex: 0 0 220px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    padding: 12px 10px;
+  }
+  .nav-group { margin-bottom: 14px; }
+  .nav-title {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0.3px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 12px;
+    margin: 2px 0;
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-item:hover { background: #F1F5F9; color: var(--ink); }
+  .nav-item.current {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 600;
+  }
+  .nav-item.static { cursor: default; opacity: 0.72; }
+  .nav-item.static:hover { background: transparent; color: var(--ink-2); }
+
+  .content {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 22px 28px;
+  }
+  .crumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+  }
+  .crumb b { color: var(--ink); font-weight: 500; }
+  .page-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-height: calc(100vh - 180px);
+  }
+  .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .page-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .page-head-extra {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .page-body { padding: 20px 24px 28px; }
+
+  /* ================= 通用业务组件 ================= */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .toolbar .spacer { flex: 1; }
+  .btn {
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .btn:hover { border-color: #94A3B8; }
+  .btn.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+  }
+  .btn.primary:hover { background: var(--brand-h); border-color: var(--brand-h); }
+  .btn.disabled, .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .static-ctl {
+    cursor: default !important;
+    pointer-events: none;
+    opacity: 0.88;
+  }
+
+  .inp, .sel, .txt {
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+  }
+  .inp, .sel { height: 32px; }
+  .txt { padding: 8px 10px; width: 100%; resize: vertical; min-height: 76px; line-height: 1.5; }
+  .inp:focus, .sel:focus, .txt:focus { border-color: var(--brand); }
+  .inp-group {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    height: 32px;
+    padding: 0 10px;
+    gap: 6px;
+    width: 100%;
+  }
+  .inp-group:focus-within { border-color: var(--brand); }
+  .inp-group input {
+    border: 0;
+    outline: 0;
+    background: transparent;
+    min-width: 0;
+    flex: 1;
+    font-size: 13px;
+  }
+  .inp-group .unit { color: var(--ink-3); font-size: 12px; white-space: nowrap; }
+  .date-range-static {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #FFFFFF;
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  .data-table th {
+    background: #F8FAFC;
+    color: var(--ink-2);
+    font-weight: 600;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 12px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+  .data-table tbody tr:hover td { background: #FAFBFD; }
+  .data-table tr.editing td { background: #F8FBFF; }
+  .op-link {
+    color: var(--brand);
+    cursor: pointer;
+    margin-right: 10px;
+    font-size: 13px;
+    background: none;
+    border: 0;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .op-link:last-child { margin-right: 0; }
+  .op-link.danger { color: #DC2626; }
+  .op-link.muted { color: var(--ink-3); }
+  .op-link:disabled { color: #CBD5E1; cursor: not-allowed; }
+  .op-static {
+    color: var(--brand);
+    margin-right: 10px;
+    font-size: 13px;
+    opacity: 0.78;
+    cursor: default;
+    white-space: nowrap;
+  }
+  .op-static.danger { color: #DC2626; }
+  .op-static.disabled { color: #CBD5E1; }
+
+  .inline-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 10px;
+  }
+  .inline-num input {
+    width: 60px;
+    height: 28px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .empty-state {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--line);
+  }
+  .empty-state b { display: block; color: var(--ink-2); margin-bottom: 4px; font-size: 14px; }
+
+  /* Tab 页签 */
+  .tabs-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
+    padding: 2px 4px 0;
+  }
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink-2);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab-btn:hover { color: var(--brand); }
+  .tab-btn.active {
+    color: var(--brand);
+    font-weight: 600;
+    border-bottom-color: var(--brand);
+  }
+
+  .sec-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 600;
+    margin: 20px 0 12px;
+    color: var(--ink);
+  }
+  .sec-title:first-child { margin-top: 0; }
+  .sec-title::before {
+    content: "";
+    width: 3px;
+    height: 14px;
+    background: var(--brand);
+    border-radius: 1px;
+  }
+  .sec-tip { font-size: 12px; color: #DC2626; font-weight: 400; margin-left: 6px; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 380px));
+    gap: 16px 26px;
+  }
+  .form-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+  }
+  .form-label {
+    font-size: 13px;
+    color: var(--ink-2);
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .form-label em { color: #DC2626; font-style: normal; margin-right: -2px; }
+  .field-hint { font-size: 12px; color: var(--ink-3); line-height: 1.5; }
+  .info-dot {
+    display: inline-grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1px solid #94A3B8;
+    color: #64748B;
+    font-size: 10px;
+    font-style: normal;
+    cursor: help;
+  }
+  .radio-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; min-height: 32px; }
+  .radio-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .form-actions {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 10px;
+  }
+
+  /* LOGO 上传卡片 & 文件拖拽区 */
+  .upload-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 360px));
+    gap: 24px;
+    margin-bottom: 22px;
+  }
+  .upload-card {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px;
+    background: #FAFBFD;
+  }
+  .upload-card h4 { margin: 0 0 12px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .upload-box {
+    height: 92px;
+    border: 1px dashed #CBD5E1;
+    border-radius: var(--radius);
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-2);
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .upload-box.logo-preview {
+    background: linear-gradient(120deg, #0E5DD8 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    border-style: solid;
+    border-color: #0E5DD8;
+  }
+  .upload-box.bg-preview {
+    background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 52%, #0EA5E9 100%);
+    color: rgba(255, 255, 255, 0.92);
+    border: 0;
+  }
+  .upload-note { font-size: 11.5px; color: #DC2626; line-height: 1.5; }
+  .dropzone-box {
+    border: 1px dashed #CBD5E1;
+    border-radius: var(--radius);
+    background: #FAFBFD;
+    padding: 16px 14px;
+    text-align: center;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  /* 滑块模拟（数据清洗弹窗） */
+  .slider-wrap { width: 100%; }
+  .slider-wrap input[type="range"] { width: 100%; accent-color: var(--brand); }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  /* 状态标签 */
+  .status-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .status-dot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10B981;
+  }
+  .status-dot.loading::before { background: #F59E0B; }
+  .status-dot.failed::before { background: #EF4444; }
+  .status-dot.stopped::before { background: #94A3B8; }
+  .chip-tag {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    margin-right: 4px;
+  }
+
+  /* 权限树 */
+  .perm-tree {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    background: #FAFBFD;
+    font-size: 13px;
+  }
+  .perm-tree-title {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tree-group { margin-bottom: 8px; }
+  .tree-group:last-child { margin-bottom: 0; }
+  .tree-node { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 3px; }
+  .tree-children { margin-left: 22px; padding-left: 10px; border-left: 1px dashed #CBD5E1; }
+  .tree-leaf-row { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 2px 0; }
+  .tree-sub-op { margin: 4px 0 6px 22px; padding: 5px 10px; display: inline-flex; align-items: center; gap: 8px; }
+
+  /* 可搜索下拉模拟框 */
+  .combo-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #FFFFFF;
+    padding: 8px;
+  }
+  .combo-list {
+    margin-top: 6px;
+    max-height: 110px;
+    overflow: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .combo-opt {
+    padding: 3px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: #F8FAFC;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .combo-opt.selected {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  /* 信息键值对 & 静态卡片 */
+  .kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 16px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 13px;
+  }
+  .kv-grid span { color: var(--ink-3); display: block; font-size: 12px; }
+  .kv-grid b { color: var(--ink); font-weight: 500; word-break: break-all; }
+  .kv-full { grid-column: 1 / -1; }
+  .algo-hero {
+    display: flex;
+    gap: 16px;
+    padding: 14px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+  }
+  .algo-cover {
+    width: 96px;
+    height: 76px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, #1E3A8A, #0E5DD8);
+    color: rgba(255, 255, 255, 0.9);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    flex: none;
+  }
+  .static-panel {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    background: #FAFBFD;
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 14px;
+  }
+
+  /* 业务弹窗 / 抽屉 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.36);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 16px;
+  }
+  .modal-mask.side { justify-content: flex-end; padding: 0; }
+  .modal-box {
+    width: 520px;
+    max-width: 100%;
+    max-height: 92vh;
+    background: var(--surface);
+    border-radius: 6px;
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-mask.side .modal-box {
+    width: 640px;
+    max-width: 94vw;
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    font-weight: 600;
+    flex: none;
+  }
+  .modal-close {
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 20px;
+    line-height: 1;
+    padding: 2px 6px;
+  }
+  .modal-body { padding: 18px 22px; overflow: auto; flex: 1; }
+  .notice-bar {
+    background: var(--brand-soft);
+    border: 1px solid #C7DCFC;
+    color: #1E40AF;
+    border-radius: var(--radius);
+    padding: 8px 12px;
+    font-size: 12.5px;
+    margin-bottom: 16px;
+  }
+  .dlg-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+  }
+  .dlg-row > label {
+    width: 104px;
+    flex: 0 0 104px;
+    text-align: right;
+    font-size: 13px;
+    color: var(--ink-2);
+    padding-top: 5px;
+  }
+  .dlg-row > label em { color: #DC2626; font-style: normal; margin-right: 2px; }
+  .dlg-row .ctl { flex: 1; min-width: 0; }
+  .modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--line);
+    background: #FAFBFD;
+    flex: none;
+  }
+
+  .toast {
+    position: fixed;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    z-index: 120;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+  }
+
+  /* ================= 就地改前/改后对比 & 角标系统 ================= */
+  .annot-wrap { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+  .annot-inline-box { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 3px; }
+  .annot-host { position: relative; }
+  .annot-host::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--annot);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .annot-badge {
+    position: absolute;
+    top: -11px;
+    left: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--annot);
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    z-index: 11;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+    transition: transform 0.15s;
+  }
+  .annot-badge:hover { transform: scale(1.12); }
+  .annot-badge.right { left: auto; right: -10px; }
+  .annot-badge.inline {
+    position: static;
+    width: 20px;
+    height: 20px;
+    font-size: 10.5px;
+    margin-left: 2px;
+    flex: none;
+    box-shadow: none;
+  }
+
+  .annot-flash::after { animation: annotFlash 0.85s ease 2; }
+  @keyframes annotFlash {
+    50% { box-shadow: 0 0 0 7px rgba(225, 29, 72, 0.28); border-color: #FB7185; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .annot-flash::after { animation: none; box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.25); }
+  }
+
+  /* 语义 Diff 标记 */
+  [data-diff="add"] { border: 1px dashed var(--diff-add); background: var(--diff-add-bg); border-radius: 3px; }
+  [data-diff="mod"] { border: 1px dashed var(--diff-mod); background: var(--diff-mod-bg); border-radius: 3px; }
+  [data-diff="del"] { border: 1px dashed #CBD5E1; background: var(--diff-del-bg); color: var(--diff-del-ink) !important; text-decoration: line-through; border-radius: 3px; }
+  .diff-tag { font-style: normal; font-size: 10.5px; line-height: 16px; font-weight: 600; padding: 0 5px; border-radius: 2px; white-space: nowrap; }
+  .diff-tag.add { background: var(--diff-add); color: #FFFFFF; }
+  .diff-old {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+    border: 1px dashed #CBD5E1;
+    background: #F8FAFC;
+    color: var(--diff-del-ink);
+    text-decoration: line-through;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 18px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* 原型演示胶囊（开发不实现） */
+  [data-proto-only] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px 2px 3px;
+    border: 1px dashed var(--demo);
+    background: var(--demo-bg);
+    color: #5B21B6;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 18px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  [data-proto-only]::before {
+    content: "原型";
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--demo);
+    color: #FFFFFF;
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+  [data-proto-only]:hover { background: #EDE9FE; }
+
+  /* 纯净态 */
+  body.mode-clean .annot-host::after,
+  body.mode-clean .annot-badge,
+  body.mode-clean [data-diff="del"],
+  body.mode-clean .diff-old,
+  body.mode-clean .diff-tag,
+  body.mode-clean [data-proto-only] { display: none !important; }
+  body.mode-clean [data-diff="add"],
+  body.mode-clean [data-diff="mod"] { border-color: transparent !important; background: transparent !important; }
+  body.mode-clean .annot-inline-box[data-diff="add"],
+  body.mode-clean .annot-inline-box[data-diff="mod"] { padding: 0; }
+
+  /* ================= 原生 <dialog> 右侧需求抽屉 ================= */
+  dialog.spec-drawer {
+    margin: 0 0 0 auto;
+    width: 440px;
+    max-width: 94vw;
+    height: 100vh;
+    max-height: 100vh;
+    border: 0;
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: -16px 0 44px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+  }
+  dialog.spec-drawer:not([open]) { display: none; }
+  dialog.spec-drawer::backdrop { background: rgba(15, 23, 42, 0.28); }
+  .drawer-head {
+    background: linear-gradient(125deg, #0B3A82 0%, var(--brand) 100%);
+    color: #FFFFFF;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: none;
+  }
+  .drawer-num { width: 32px; height: 32px; border-radius: 50%; background: var(--annot); color: #FFFFFF; font-weight: 700; font-size: 13px; display: grid; place-items: center; flex: none; }
+  .drawer-kicker { font-size: 11.5px; opacity: 0.78; margin-bottom: 2px; }
+  .drawer-head h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .drawer-close { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: var(--radius); background: rgba(255, 255, 255, 0.16); color: #FFFFFF; font-size: 18px; line-height: 1; flex: none; }
+  .drawer-close:hover { background: rgba(255, 255, 255, 0.28); }
+  .drawer-body { flex: 1; overflow: auto; padding: 18px 20px 26px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .meta-pill { font-size: 12px; padding: 3px 9px; border-radius: var(--radius); background: #F1F5F9; color: var(--ink-2); }
+  .ba-stack { display: grid; gap: 10px; margin-bottom: 18px; }
+  .ba-box { border-radius: var(--radius); padding: 10px 12px; font-size: 13.5px; line-height: 1.65; }
+  .ba-box.old { background: #F8FAFC; border: 1px solid #E2E8F0; color: var(--ink-2); }
+  .ba-box.old.deleted { text-decoration: line-through; color: var(--ink-3); }
+  .ba-box.new { background: #FFF5F6; border: 1px solid #FECDD3; color: #881337; }
+  .ba-box.add { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+  .ba-lab { display: inline-block; font-size: 11px; font-weight: 600; margin-bottom: 4px; letter-spacing: 0.3px; }
+  .drawer-sec { margin-top: 16px; }
+  .drawer-sec h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .drawer-sec h4::before { content: ""; width: 3px; height: 12px; background: var(--brand); border-radius: 1px; }
+  .drawer-sec ol, .drawer-sec ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.75; color: var(--ink-2); }
+  .check-list { list-style: none; padding-left: 0 !important; }
+  .check-list li { position: relative; padding-left: 18px; }
+  .check-list li::before { content: "✓"; position: absolute; left: 0; color: var(--diff-add); font-weight: 700; }
+  .drawer-foot { border-top: 1px solid var(--line); padding: 12px 18px; display: flex; align-items: center; gap: 8px; flex: none; background: var(--surface); }
+  .drawer-nav { display: flex; gap: 6px; margin-right: auto; }
+
+  /* ================= 独立需求清单页 ================= */
+  .docpage { background: #FFFFFF; min-height: 100vh; padding: 48px clamp(20px, 5vw, 72px) 96px; }
+  .doc-inner { max-width: 1060px; margin: 0 auto; }
+  .dp-kicker { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand); font-weight: 600; margin-bottom: 8px; }
+  .docpage h1 { margin: 0 0 12px; font-size: clamp(26px, 3vw, 34px); line-height: 1.25; font-weight: 700; letter-spacing: -0.015em; color: #0F172A; }
+  .dp-sub { margin: 0; max-width: 76ch; font-size: 15px; line-height: 1.75; color: var(--ink-2); }
+  .dp-meta { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 18px; padding-bottom: 20px; border-bottom: 2px solid #0F172A; font-size: 13px; color: var(--ink-2); }
+  .dp-meta b { color: #0F172A; font-weight: 600; }
+  .baseline { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .baseline-item { border-left: 2px solid var(--brand); padding-left: 12px; }
+  .baseline-label { display: block; font-size: 12px; color: var(--ink-3); margin-bottom: 3px; }
+  .baseline-value { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .nongoals { margin-top: 20px; padding: 14px 18px; background: #F8FAFC; border: 1px solid var(--line); border-left: 3px solid #64748B; border-radius: var(--radius); }
+  .nongoals-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .nongoals ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+  .legend-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 24px 0 10px; font-size: 12.5px; color: var(--ink-2); }
+  .spec-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13.5px; }
+  .spec-table th { font-size: 12px; font-weight: 600; color: var(--ink-2); padding: 12px 12px 10px 0; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .spec-table td { padding: 14px 12px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.65; }
+  .spec-table tbody tr.spec-row { cursor: pointer; }
+  .spec-table tbody tr.spec-row:hover td { background: #F8FAFC; }
+  .spec-table .group-hd th { padding: 20px 0 8px; font-size: 14px; font-weight: 700; color: #0F172A; border-bottom: 1px solid #0F172A; }
+  .no-btn { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--annot); color: #FFFFFF; font-family: var(--font-mono); font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
+  .no-plain { font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: var(--ink-3); padding-left: 4px; }
+  .type-pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 3px; white-space: nowrap; }
+  .type-pill.add { background: #ECFDF5; color: #047857; }
+  .type-pill.mod { background: #FFF1F2; color: #BE123C; }
+  .type-pill.del { background: #F1F5F9; color: #475569; }
+  .type-pill.keep { background: #EFF6FF; color: #1D4ED8; }
+  .ba-inline { display: flex; gap: 8px; align-items: baseline; margin: 2px 0; }
+  .ba-inline .tag { flex: none; font-size: 11px; padding: 0 5px; border-radius: 2px; background: #F1F5F9; color: var(--ink-2); }
+  .ba-inline .tag.after { background: #FFF1F2; color: #BE123C; }
+  .ba-inline .txt-old { color: var(--ink-3); }
+  .ba-inline .txt-new { color: var(--ink); font-weight: 500; }
+  .rule-hint { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+
+  /* ================= 底部悬浮深色工具条 ================= */
+  .proto-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 50;
+    background: var(--bar-bg);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.34);
+    font-size: 12px;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .proto-label { color: #94A3B8; padding: 0 6px; font-size: 11px; }
+  .proto-btn { border: 0; background: transparent; color: #CBD5E1; height: 28px; padding: 0 9px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s, color 0.15s; }
+  .proto-btn:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+  .proto-btn.active { background: var(--brand); color: #FFFFFF; font-weight: 500; }
+  .proto-btn.mode-on { background: rgba(225, 29, 72, 0.9); color: #FFFFFF; }
+  .proto-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); margin: 0 3px; flex: none; }
+
+  @media (max-width: 900px) {
+    .sider { display: none; }
+    .form-grid, .upload-grid, .kv-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 业务原型壳 ================= -->
+<div id="app-shell">
+  <header class="app-top">
+    <div class="brand">
+      <span class="brand-mark">雄安</span>
+      <span>视觉算法生态平台</span>
+    </div>
+    <span class="top-plat" id="topPlatformLabel">管理后台 ▾</span>
+    <div class="top-right">
+      <span class="tenant-chip" id="topTenantLabel">雄安竞赛 ▾</span>
+      <div class="user-chip">
+        <span class="user-avatar" id="topAvatar">X</span>
+        <span id="topUserLabel">xask_admin</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- 侧栏 1：管理后台 -->
+    <aside class="sider" id="siderAdmin" aria-label="管理后台导航">
+      <div class="nav-group">
+        <div class="nav-title">资源管理</div>
+        <div class="nav-item static">资源分配</div>
+        <div class="nav-item current" data-go="specList">资源规格</div>
+        <div class="nav-item" data-go="instManage">实例管理</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">开发工具管理</div>
+        <div class="nav-item static">套件管理</div>
+        <div class="nav-item" data-go="pretrain">预训练模型管理</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">应用管理</div>
+        <div class="nav-item" data-go="authAlgo">授权管理 / 算法管理</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">系统管理</div>
+        <div class="nav-item static">文档管理</div>
+        <div class="nav-item" data-go="sysConfig" data-diff="mod" data-note="R02" data-note-pos="inline">
+          <span>系统配置</span>
+        </div>
+        <div class="nav-item static" data-diff="del"><span><s>界面配置（已合并）</s></span></div>
+        <div class="nav-item static" data-diff="del"><span><s>功能配置（已合并）</s></span></div>
+        <div class="nav-item static">系统授权</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">平台管理</div>
+        <div class="nav-item static">用户管理</div>
+        <div class="nav-item" data-go="roleList">角色管理</div>
+      </div>
+    </aside>
+
+    <!-- 侧栏 2：算法开发平台 -->
+    <aside class="sider" id="siderAlgo" hidden aria-label="算法开发平台导航">
+      <div class="nav-group">
+        <div class="nav-title">工作台</div>
+        <div class="nav-item static">我的实例</div>
+        <div class="nav-item current" data-go="myModel">我的模型</div>
+        <div class="nav-item static">我的算法</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">算法训练</div>
+        <div class="nav-item static">需求开发</div>
+        <div class="nav-item static">竞赛开发</div>
+        <div class="nav-item static">打榜开发</div>
+      </div>
+    </aside>
+
+    <!-- 侧栏 3：数据处理平台 -->
+    <aside class="sider" id="siderData" hidden aria-label="数据处理平台导航">
+      <div class="nav-group">
+        <div class="nav-title">数据管理</div>
+        <div class="nav-item" data-go="dataImg">图像数据</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">任务管理</div>
+        <div class="nav-item" data-go="dataTask">图像任务 / 源文件测评</div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-title">数据集管理</div>
+        <div class="nav-item static">CV数据集</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="crumb" id="crumb">资源管理 / <b>资源规格</b></div>
+
+      <!-- ================= 页面 1：资源规格（新需求 R01） ================= -->
+      <section class="page-card" id="view-specList">
+        <div class="page-head">
+          <h2>资源规格</h2>
+          <div class="page-head-extra">
+            <button type="button" data-proto-only id="btnPreviewProject">演示：预览新建项目下拉顺序</button>
+          </div>
+        </div>
+        <div class="page-body">
+          <div class="toolbar">
+            <button class="btn primary" id="btnNewSpec" type="button">创建规格</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:90px">序号</th>
+                <th>显卡数 CPU 内存</th>
+                <th style="width:240px">
+                  <span class="annot-inline-box" data-diff="add" data-note="R01" data-note-pos="inline">
+                    <span>操作</span>
+                    <i class="diff-tag add">新增排序</i>
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="specRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 页面 2：系统配置（新需求 R02-R05） ================= -->
+      <section class="page-card" id="view-sysConfig" hidden>
+        <div class="page-head">
+          <h2>系统配置</h2>
+          <div class="page-head-extra">
+            <button type="button" data-proto-only id="btnToggleSysRole">当前视角：超管 administrator（点此切换租户管理员）</button>
+          </div>
+        </div>
+        <div class="page-body">
+          <div class="tabs-bar">
+            <button class="tab-btn active" type="button" data-sys-tab="ui" id="tabBtnUi">界面配置</button>
+            <button class="tab-btn" type="button" data-sys-tab="func" id="tabBtnFunc">功能配置</button>
+          </div>
+
+          <div id="sysPanelUi">
+            <div class="sec-title">LOGO配置</div>
+            <div class="upload-grid">
+              <div class="upload-card">
+                <h4>系统logo</h4>
+                <div class="upload-box logo-preview">数字城市公司 · 视觉算法生态平台</div>
+                <div class="upload-note">*注释：支持上传PNG、JPG、JPEG格式，图片最大限制为2M，最小尺寸128*48，建议尺寸比例8:3</div>
+              </div>
+              <div class="upload-card">
+                <h4>登录页面背景</h4>
+                <div class="upload-box bg-preview">当前背景图预览（1920 × 1080）</div>
+                <div class="upload-note">*注释：支持上传PNG、JPG、JPEG格式，图片最大限制为10M，最小尺寸1920*1080，建议尺寸比例16:9</div>
+              </div>
+            </div>
+
+            <div class="sec-title">平台名称与声明</div>
+            <div class="form-grid">
+              <div class="form-item"><label class="form-label">平台名称</label><div class="inp-group"><input value="视觉算法生态平台" readonly><span class="unit">8/20</span></div></div>
+              <div class="form-item"><label class="form-label">管理平台名称</label><div class="inp-group"><input value="管理后台" readonly><span class="unit">4/20</span></div></div>
+              <div class="form-item"><label class="form-label">数据处理平台名称</label><div class="inp-group"><input value="数据平台" readonly><span class="unit">4/20</span></div></div>
+              <div class="form-item"><label class="form-label">推理平台名称</label><div class="inp-group"><input value="推理平台" readonly><span class="unit">4/20</span></div></div>
+              <div class="form-item"><label class="form-label">算法开发平台名称</label><div class="inp-group"><input value="算法开发平台" readonly><span class="unit">6/100</span></div></div>
+              <div class="form-item" data-diff="mod" data-note="R03" data-note-pos="right">
+                <label class="form-label" for="cfgCopyright">
+                  <span>版权/版本声明</span>
+                  <span class="diff-old">原：版权声明</span>
+                </label>
+                <div class="inp-group">
+                  <input id="cfgCopyright" placeholder="请输入版权/版本声明" maxlength="100">
+                  <span class="unit" id="copyrightCount">0/100</span>
+                </div>
+              </div>
+            </div>
+            <div class="form-actions"><button class="btn primary" id="btnSaveUiCfg" type="button">保存</button></div>
+          </div>
+
+          <div id="sysPanelFunc" hidden>
+            <div class="sec-title">空间配置 <span class="sec-tip">*以下配置为单租户上限，数值输入0时为无限大</span></div>
+            <div class="form-grid">
+              <div class="form-item"><label class="form-label">数据集存储空间</label><div class="inp-group"><input type="number" value="22" readonly><span class="unit">GB</span></div></div>
+              <div class="form-item"><label class="form-label">大文件存储空间</label><div class="inp-group"><input type="number" value="20" readonly><span class="unit">GB</span></div></div>
+              <div class="form-item"><label class="form-label">最大创建套件数量</label><div class="inp-group"><input type="number" value="50" readonly><span class="unit">个</span></div></div>
+              <div class="form-item" data-diff="add" data-note="R04" data-note-pos="right">
+                <label class="form-label" for="cfgFrameworkMax">
+                  <span>最大基础框架数量</span>
+                  <i class="diff-tag add">新增</i>
+                  <i class="info-dot" title="当前平台基础框架承载于镜像管理与实例「切换框架」功能中，此项用于限制单租户可创建/引入的自定义框架镜像上限（输入0为无限大）">i</i>
+                </label>
+                <div class="inp-group"><input id="cfgFrameworkMax" type="number" min="0" value="20"><span class="unit">个</span></div>
+                <span class="field-hint">对应单租户自定义框架/开发环境镜像上限（输入 0 为不限制）</span>
+              </div>
+            </div>
+
+            <div class="sec-title">数据安全配置</div>
+            <div class="form-grid">
+              <div class="form-item">
+                <span class="form-label">可见水印 <i class="info-dot" title="*水印内容为（用户名+当前时间）">i</i></span>
+                <div class="radio-row"><label><input type="radio" name="cfgWatermark" disabled> 是</label><label><input type="radio" name="cfgWatermark" checked disabled> 否</label></div>
+              </div>
+              <div class="form-item" data-diff="add" data-note="R05" data-note-pos="right">
+                <span class="form-label">
+                  <span>模型导出权限</span>
+                  <i class="diff-tag add">新增</i>
+                  <i class="info-dot" title="总开关关闭时所有用户均不可导出模型；开启后按角色权限控制">i</i>
+                </span>
+                <div class="radio-row">
+                  <label><input type="radio" name="cfgModelExport" value="on" checked> 开启</label>
+                  <label><input type="radio" name="cfgModelExport" value="off"> 关闭</label>
+                </div>
+                <span class="field-hint">开启后，需在 <a href="javascript:void(0)" data-go="roleList">【平台管理 - 角色管理】</a> 为角色授予「模型导出」权限方可导出</span>
+              </div>
+            </div>
+
+            <div class="sec-title">实例资源配置</div>
+            <div class="form-grid">
+              <div class="form-item"><label class="form-label">编码实例自动停用时间 <i class="info-dot" title="该设置为编码实例最长运行时间">i</i></label><div class="inp-group"><input type="number" value="8" readonly><span class="unit">小时</span></div></div>
+            </div>
+            <div class="form-actions"><button class="btn primary" id="btnSaveFuncCfg" type="button">保存</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 页面 3：角色管理（新需求 R06） ================= -->
+      <section class="page-card" id="view-roleList" hidden>
+        <div class="page-head"><h2>角色管理</h2></div>
+        <div class="page-body">
+          <div class="toolbar">
+            <button class="btn primary" id="btnNewRole" type="button">+ 新建角色</button>
+            <span class="spacer"></span>
+            <input class="inp" id="roleSearch" placeholder="请输入角色名称" style="width:220px">
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th style="width:80px">序号</th><th>角色</th><th style="width:120px">已分配人数</th><th style="width:180px">创建时间</th><th style="width:150px">操作</th></tr>
+            </thead>
+            <tbody id="roleRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 页面 4：我的模型（新需求 R07） ================= -->
+      <section class="page-card" id="view-myModel" hidden>
+        <div class="page-head">
+          <h2>我的模型</h2>
+          <div class="page-head-extra"><span>剩余空间：<b>2.87 GB</b> / 3 GB</span></div>
+        </div>
+        <div class="page-body">
+          <div class="toolbar">
+            <button class="btn primary static-ctl" type="button">+ 导入模型</button>
+            <button type="button" data-proto-only id="btnToggleModelPerm">演示：切换角色导出权限（当前：已授权）</button>
+            <span class="spacer"></span>
+            <input class="inp" id="modelSearch" placeholder="请输入模型名称/描述" style="width:230px">
+          </div>
+          <div class="notice-bar" id="modelExportStatusTip" data-proto-only style="border-radius:4px;display:flex;width:100%;margin-bottom:14px;cursor:default"></div>
+          <table class="data-table">
+            <thead>
+              <tr><th style="width:70px">ID</th><th>模型名称</th><th style="width:100px">大小</th><th style="width:110px">状态</th><th style="width:165px">导入时间</th><th>模型描述</th><th style="width:180px">操作</th></tr>
+            </thead>
+            <tbody id="modelRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 页面 5：图像数据管理（1:1 还原原系统，R10 / R11） ================= -->
+      <section class="page-card" id="view-dataImg" hidden>
+        <div class="page-head"><h2>图像数据管理</h2></div>
+        <div class="page-body">
+          <div class="toolbar">
+            <button class="btn primary static-ctl" type="button">+ 图像数据</button>
+            <button type="button" data-proto-only id="btnSimCleanDone">演示：模拟轮询清洗结果（清洗中 → 清洗失败）</button>
+            <span class="spacer"></span>
+            <span class="date-range-static">起始日期　-　结束日期</span>
+            <input class="inp static-ctl" placeholder="请输入图像数据名称" style="width:190px" readonly>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:120px">文件ID</th>
+                <th>文件名称</th>
+                <th style="width:80px">类型</th>
+                <th style="width:145px">版本预处理状态</th>
+                <th style="width:110px">创建人</th>
+                <th style="width:160px">创建时间</th>
+                <th style="width:210px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="imgDataRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 页面 6：图像任务管理 & 源文件测评（1:1 还原原系统，R12 / R13） ================= -->
+      <section class="page-card" id="view-dataTask" hidden>
+        <div class="page-head">
+          <h2 id="dtPageTitle">图像任务管理</h2>
+          <div class="page-head-extra" id="dtPerfExtra"><button class="btn static-ctl" type="button">绩效统计</button></div>
+        </div>
+        <div class="page-body">
+          <div class="tabs-bar">
+            <button class="tab-btn active" type="button" data-dt-tab="task" id="dtTabTask">图像任务</button>
+            <button class="tab-btn" type="button" data-dt-tab="eval" id="dtTabEval">源文件测评</button>
+          </div>
+
+          <div id="dtPanelTask">
+            <div class="toolbar">
+              <span class="annot-wrap" data-note="R12" data-note-pos="right">
+                <button class="btn primary" id="btnOpenTaskCreate" type="button">+ 创建任务</button>
+              </span>
+              <span class="spacer"></span>
+              <span class="date-range-static">起始日期　-　结束日期</span>
+              <input class="inp static-ctl" placeholder="请输入图像任务名称" style="width:190px" readonly>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th style="width:70px">ID</th><th>任务名称</th><th style="width:100px">标注进度</th><th style="width:100px">审核进度</th><th style="width:160px">创建时间</th><th style="width:320px">操作</th></tr>
+              </thead>
+              <tbody id="taskRows"></tbody>
+            </table>
+          </div>
+
+          <div id="dtPanelEval" hidden>
+            <div class="toolbar">
+              <span class="annot-wrap" data-note="R13" data-note-pos="right">
+                <button class="btn primary" id="btnOpenEvalCreate" type="button">+ 创建测评</button>
+              </span>
+              <span class="spacer"></span>
+              <input class="inp static-ctl" placeholder="请输入测评名称" style="width:200px" readonly>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th style="width:110px">文件ID</th><th style="width:90px">任务ID</th><th>测评名称</th><th style="width:110px">状态</th><th style="width:165px">创建时间</th><th style="width:120px">操作</th></tr>
+              </thead>
+              <tbody id="evalRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 页面 7：预训练模型管理（1:1 还原原系统，R14） ================= -->
+      <section class="page-card" id="view-pretrain" hidden>
+        <div class="page-head"><h2>预训练模型管理</h2></div>
+        <div class="page-body">
+          <div class="toolbar">
+            <span class="annot-wrap" data-note="R14" data-note-pos="right">
+              <button class="btn primary" id="btnOpenUploadPretrain" type="button">+ 上传模型</button>
+            </span>
+            <span class="spacer"></span>
+            <input class="inp static-ctl" placeholder="请输入模型名称" style="width:210px" readonly>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>模型名称</th><th style="width:110px">所属框架</th><th>描述</th><th style="width:100px">文件大小</th><th style="width:90px">来源</th><th style="width:90px">状态</th><th style="width:140px">操作</th></tr>
+            </thead>
+            <tbody id="pretrainRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 页面 8：实例管理（1:1 还原原系统，R16 / R17） ================= -->
+      <section class="page-card" id="view-instManage" hidden>
+        <div class="page-head"><h2>实例管理</h2></div>
+        <div class="page-body">
+          <div class="tabs-bar">
+            <button class="tab-btn static-ctl" type="button">模型训练</button>
+            <button class="tab-btn active" type="button">算法开发</button>
+          </div>
+          <div class="toolbar">
+            <input class="inp static-ctl" placeholder="支持按用户名、项目名称模糊搜索" style="width:240px" readonly>
+            <select class="sel static-ctl" style="width:150px"><option>请选择排序规则</option></select>
+            <button class="btn primary static-ctl" type="button">查询</button>
+            <button class="btn static-ctl" type="button">重置</button>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:110px">用户名</th>
+                <th style="width:85px">实例ID</th>
+                <th>项目名称</th>
+                <th style="width:80px">架构</th>
+                <th style="width:110px">实时状态</th>
+                <th style="width:150px">创建时间</th>
+                <th style="width:150px">更新时间</th>
+                <th style="width:170px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="instRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ================= 页面 9：授权管理 & 算法管理（1:1 还原原系统，R15 / R18） ================= -->
+      <section class="page-card" id="view-authAlgo" hidden>
+        <div class="page-head"><h2 id="aaPageTitle">授权管理</h2></div>
+        <div class="page-body">
+          <div class="tabs-bar">
+            <button class="tab-btn active" type="button" data-aa-tab="auth" id="aaTabAuth">授权管理</button>
+            <button class="tab-btn" type="button" data-aa-tab="algo" id="aaTabAlgo">算法管理</button>
+          </div>
+
+          <div id="aaPanelAuth">
+            <div class="toolbar">
+              <span class="spacer"></span>
+              <input class="inp static-ctl" placeholder="请输入节点名称" style="width:210px" readonly>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th style="width:80px">ID</th><th>节点名称</th><th style="width:120px">子节点数量</th><th style="width:170px">创建时间</th><th style="width:130px">操作</th></tr>
+              </thead>
+              <tbody id="authNodeRows"></tbody>
+            </table>
+          </div>
+
+          <div id="aaPanelAlgo" hidden>
+            <div class="toolbar">
+              <button class="btn primary static-ctl" type="button">创建算法</button>
+              <span class="spacer"></span>
+              <input class="inp static-ctl" placeholder="请输入算法ID或名称" style="width:210px" readonly>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr><th style="width:70px">ID</th><th>算法名称</th><th style="width:100px">算法类型</th><th style="width:95px">状态</th><th style="width:160px">创建时间</th><th style="width:105px">上架版本数</th><th style="width:150px">操作</th></tr>
+              </thead>
+              <tbody id="algoRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ================= 弹窗与详情抽屉集合 ================= -->
+
+<!-- 1. 下游新建项目下拉预览 -->
+<div class="modal-mask" id="projectPreviewModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>下游联动预览：新建项目 · 资源设置</span><button class="modal-close" type="button" data-close="projectPreviewModal">×</button></div>
+    <div class="modal-body">
+      <div class="notice-bar">模拟「项目管理 → 需求开发 → 新建项目」中的规格下拉框，选项顺序实时同步当前资源规格排序。</div>
+      <div class="dlg-row"><label><em>*</em>编码实例</label><div class="ctl"><select class="sel" id="previewCodeSpec" style="width:100%"></select></div></div>
+      <div class="dlg-row"><label><em>*</em>训练资源</label><div class="ctl"><select class="sel" id="previewTrainSpec" style="width:100%"></select></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn primary" type="button" data-close="projectPreviewModal">知道了</button></div>
+  </div>
+</div>
+
+<!-- 2. 编辑/新建角色（R06） -->
+<div class="modal-mask side" id="roleModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span id="roleModalTitle">编辑角色</span><button class="modal-close" type="button" data-close="roleModal">×</button></div>
+    <div class="modal-body">
+      <div class="dlg-row"><label><em>*</em>角色</label><div class="ctl"><input class="inp" id="roleNameInp" placeholder="请输入角色名称" style="width:100%"></div></div>
+      <div class="dlg-row">
+        <label><em>*</em>可用模块</label>
+        <div class="ctl"><div class="radio-row"><label><input type="checkbox" id="modData"> 数据处理</label><label><input type="checkbox" id="modAlgo" checked> 算法开发</label><label><input type="checkbox" id="modAdmin"> 管理后台</label></div></div>
+      </div>
+      <div class="dlg-row">
+        <label>权限配置</label>
+        <div class="ctl">
+          <div class="perm-tree">
+            <div class="perm-tree-title">算法开发权限</div>
+            <div class="tree-group">
+              <label class="tree-node"><input type="checkbox" checked> <b>工作台</b></label>
+              <div class="tree-children">
+                <label class="tree-node"><input type="checkbox" checked> 我的实例</label>
+                <label class="tree-node"><input type="checkbox" id="permMyModel" checked> 我的模型</label>
+                <div class="tree-sub-op" data-diff="add" data-note="R06" data-note-pos="right">
+                  <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="permModelExport" checked><span>模型导出</span></label>
+                  <i class="diff-tag add">新增</i>
+                </div>
+                <label class="tree-node"><input type="checkbox" checked> 我的算法</label>
+              </div>
+            </div>
+            <div class="tree-group">
+              <label class="tree-node"><input type="checkbox" checked disabled> <b>算法训练 / 开发工具 / 资产管理</b>（既有权限不变）</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="roleModal">取消</button><button class="btn primary" type="button" id="btnSaveRole">确认</button></div>
+  </div>
+</div>
+
+<!-- 3. 图像数据详情（1:1 还原原系统：任务详情 / 【图像】数据信息 + 版本列表，R10） -->
+<div class="modal-mask side" id="imgDetailModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>任务详情 · 【图像】数据信息</span><button class="modal-close" type="button" data-close="imgDetailModal">×</button></div>
+    <div class="modal-body">
+      <div class="kv-grid">
+        <div class="kv-full"><span>ID</span><b>7bce5862-0606-4e39-90ee-945213ff18a9</b></div>
+        <div class="kv-full"><span>名称</span><b>test001</b></div>
+        <div class="kv-full" data-diff="mod" data-note="R10" data-note-pos="right" style="padding:8px">
+          <span>备注 <span class="diff-old">原：层级遮挡、100%缩放下无法直接编辑</span></span>
+          <div style="display:flex;gap:8px;margin-top:6px;align-items:flex-start">
+            <textarea class="txt" id="imgRemarkTxt" style="min-height:60px" placeholder="请输入备注信息">测试数据 test001，默认 100% 缩放下可直接编辑并保存</textarea>
+            <button class="btn primary" type="button" id="btnSaveImgRemark" style="flex:none">保存</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">版本列表</div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>版本号</th><th>预处理方式</th><th>状态</th><th>创建日期</th><th>操作</th></tr></thead>
+        <tbody>
+          <tr><td>v-02</td><td>V2</td><td>清洗记录</td><td><span class="status-dot failed">清洗失败</span></td><td>2026-11-10</td><td><span class="op-static danger">删除</span></td></tr>
+          <tr><td>v-01</td><td>V1</td><td>无</td><td><span class="status-dot">处理完成</span></td><td>2026-11-10</td><td>-</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="imgDetailModal">返回</button></div>
+  </div>
+</div>
+
+<!-- 4. 数据清洗弹窗（1:1 还原原系统：去近似/去模糊/移除标注有问题图片，R11） -->
+<div class="modal-mask" id="imgPreprocessModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>数据清洗</span><button class="modal-close" type="button" data-close="imgPreprocessModal">×</button></div>
+    <div class="modal-body">
+      <div class="dlg-row">
+        <label>去近似</label>
+        <div class="ctl slider-wrap">
+          <input type="range" min="0" max="4" step="1" value="1">
+          <div class="slider-ticks"><span>近似度0.0</span><b>近似度0.25</b><span>近似度0.5</span><span>近似度0.75</span><span>原图</span></div>
+        </div>
+      </div>
+      <div class="dlg-row">
+        <label>去模糊</label>
+        <div class="ctl slider-wrap">
+          <input type="range" min="10" max="30" step="5" value="10" disabled>
+          <div class="slider-ticks"><span>清晰度10</span><span>清晰度15</span><span>清晰度20</span><span>清晰度25</span><span>清晰度30</span></div>
+        </div>
+      </div>
+      <div class="dlg-row">
+        <label>标注异常</label>
+        <div class="ctl"><label style="display:inline-flex;align-items:center;gap:6px;padding-top:5px"><input type="checkbox" disabled> 移除标注有问题的图片</label></div>
+      </div>
+      <div class="notice-bar" data-diff="mod" data-note="R11" data-note-pos="right">
+        <b>提交提示修正：</b>点击「确认」后提示「<b>清洗任务已提交</b>」（<span class="diff-old">原：数据清洗成功</span>），成功/失败结果由列表状态列自动刷新展示。
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="imgPreprocessModal">取 消</button><button class="btn primary" type="button" id="btnConfirmPreprocess">确认</button></div>
+  </div>
+</div>
+
+<!-- 5. 创建图像任务（1:1 还原原系统：【图像】任务信息 / 标签信息 / 任务设置，R12） -->
+<div class="modal-mask side" id="taskCreateModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>【图像】任务信息 · 创建任务</span><button class="modal-close" type="button" data-close="taskCreateModal">×</button></div>
+    <div class="modal-body">
+      <div class="sec-title">基础信息</div>
+      <div class="dlg-row"><label><em>*</em>任务名称</label><div class="ctl"><input class="inp" id="newTaskName" value="测试任务001" style="width:100%"></div></div>
+      <div class="dlg-row"><label><em>*</em>选择数据</label><div class="ctl"><select class="sel" style="width:100%"><option>test001</option></select></div></div>
+      <div class="dlg-row"><label><em>*</em>标注员</label><div class="ctl"><select class="sel" style="width:100%"><option>xask_admin</option></select></div></div>
+      <div class="dlg-row"><label><em>*</em>审核员</label><div class="ctl"><select class="sel" style="width:100%"><option>xask_admin</option></select></div></div>
+
+      <div class="sec-title">标签信息</div>
+      <div class="static-panel">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <span>导入标签组：</span>
+          <select class="sel static-ctl" style="width:180px"><option>请选择标签组</option></select>
+          <button class="btn static-ctl" type="button">确定</button>
+          <button class="btn static-ctl" type="button" style="margin-left:auto">标签组管理</button>
+        </div>
+        <div class="field-hint">Tab：json / 标签集（普通标签 / 骨骼点标签）—— 未修改部分保持原样</div>
+      </div>
+
+      <div class="sec-title">任务设置</div>
+      <div class="dlg-row" style="margin-bottom:6px">
+        <label>选项</label>
+        <div class="ctl"><div class="radio-row"><label><input type="checkbox" disabled> Z顺序</label><label><input type="checkbox" disabled> 支持预览</label></div></div>
+      </div>
+      <div class="dlg-row" data-diff="mod" data-note="R12" data-note-pos="right">
+        <label><em>*</em>段大小</label>
+        <div class="ctl">
+          <input class="inp" id="newTaskSeg" type="number" value="100" style="width:160px">
+          <div class="field-hint" style="margin-top:4px"><span class="diff-old">原：缺少红色 * 必填标识却弹出必填校验提示</span> 补齐红色 * 必填标识，与校验逻辑保持一致</div>
+        </div>
+      </div>
+      <div class="dlg-row"><label>帧步长</label><div class="ctl"><input class="inp static-ctl" type="number" value="1" style="width:160px" readonly></div></div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="taskCreateModal">返回</button><button class="btn primary" type="button" id="btnConfirmTaskCreate">立即创建</button></div>
+  </div>
+</div>
+
+<!-- 6. 创建测评任务抽屉（1:1 还原原系统：任务名称/文件名称/整体指标/分布指标，R13） -->
+<div class="modal-mask side" id="evalCreateModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>创建测评任务</span><button class="modal-close" type="button" data-close="evalCreateModal">×</button></div>
+    <div class="modal-body">
+      <div class="dlg-row" data-diff="mod" data-note="R13" data-note-pos="right">
+        <label><em>*</em>任务名称</label>
+        <div class="ctl">
+          <input class="inp" id="newEvalName" value="123" placeholder="请输入1~20个字符" style="width:100%">
+          <div class="field-hint" style="margin-top:4px"><span class="diff-old">原：空列表仍报「测评名称已存在」</span> 统一查重条件为「同租户 + 未逻辑删除」</div>
+        </div>
+      </div>
+      <div class="dlg-row"><label><em>*</em>文件名称</label><div class="ctl"><select class="sel" style="width:100%"><option>test001</option></select></div></div>
+      <div class="dlg-row">
+        <label><em>*</em>整体指标测评</label>
+        <div class="ctl"><div class="radio-row"><label><input type="checkbox" checked disabled> 图片存储大小</label><label><input type="checkbox" checked disabled> 图片数量</label><label><input type="checkbox" disabled> 破损文件</label></div></div>
+      </div>
+      <div class="dlg-row">
+        <label>分布指标测评</label>
+        <div class="ctl"><div class="radio-row"><label><input type="checkbox" disabled> 色彩分布空间</label><label><input type="checkbox" disabled> 图片大小分布</label><label><input type="checkbox" disabled> 分辨率分布</label><label><input type="checkbox" disabled> 高宽比分布</label></div></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="evalCreateModal">取 消</button><button class="btn primary" type="button" id="btnConfirmEvalCreate">确 认</button></div>
+  </div>
+</div>
+
+<!-- 7. 上传模型弹窗（1:1 还原原系统：模型名称/所属框架/描述/模型文件，R14） -->
+<div class="modal-mask" id="uploadPretrainModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>上传模型</span><button class="modal-close" type="button" data-close="uploadPretrainModal">×</button></div>
+    <div class="modal-body">
+      <div class="dlg-row"><label>模型名称</label><div class="ctl"><input class="inp" id="uploadPretrainName" value="resnet50_base" placeholder="请输入1-50个字符" maxlength="50" style="width:100%"></div></div>
+      <div class="dlg-row"><label>所属框架</label><div class="ctl"><select class="sel" style="width:100%"><option>torch2.7.0</option></select></div></div>
+      <div class="dlg-row"><label>描述</label><div class="ctl"><textarea class="txt static-ctl" style="min-height:58px" placeholder="请输入描述" readonly></textarea></div></div>
+      <div class="dlg-row" data-diff="mod" data-note="R14" data-note-pos="right">
+        <label>模型文件</label>
+        <div class="ctl">
+          <div class="dropzone-box">
+            <div>点击这里或将文件拖拽到这里上传</div>
+            <div class="field-hint">支持扩展名：.zip,.rar,.tar,.tar.gz (大小不超过5GB)</div>
+          </div>
+          <div class="field-hint" style="margin-top:4px"><span class="diff-old">原：删除后重新上传同模型包报错</span> 后端查重与唯一键排除已删除记录</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="uploadPretrainModal">取消</button><button class="btn primary" type="button" id="btnConfirmUploadPretrain">确定</button></div>
+  </div>
+</div>
+
+<!-- 8. 实例详情抽屉（1:1 还原原系统：编码GPU容器-进入容器，R17） -->
+<div class="modal-mask side" id="instDetailModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>实例详情 · road-detect-dev-01</span><button class="modal-close" type="button" data-close="instDetailModal">×</button></div>
+    <div class="modal-body">
+      <div class="kv-grid">
+        <div><span>用户名</span><b>xask_admin</b></div>
+        <div><span>Gitlab地址</span><b>http://gitlab.aixiongan.com.cn/algo/road</b></div>
+        <div><span>实例ID</span><b>801</b></div>
+        <div><span>Gitlab账号</span><b>xask_admin</b></div>
+        <div><span>项目名称</span><b>道路病害检测项目</b></div>
+        <div><span>Gitlab密码</span><b>••••••••</b></div>
+        <div><span>深度学习框架</span><b>torch2.7.0</b></div>
+        <div><span>挂载数据集</span><b>road_defect_v1</b></div>
+        <div data-diff="mod" data-note="R17" data-note-pos="right" style="padding:6px 8px">
+          <span>编码GPU容器 <span class="diff-old">原：URL拼写错误无法进入</span></span>
+          <button class="op-link" type="button" id="btnEnterContainer" style="font-weight:600;margin-top:2px">进入容器 ↗</button>
+        </div>
+        <div><span>编码用时 / 当前状态</span><b>2.5 小时 / 编码中</b></div>
+      </div>
+      <div class="tabs-bar">
+        <button class="tab-btn active static-ctl" type="button">训练任务列表</button>
+        <button class="tab-btn static-ctl" type="button">测试任务列表</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>测试任务id</th><th>状态</th><th>发起时间</th><th>训练开始时间</th><th>耗时</th><th>操作</th></tr></thead>
+        <tbody><tr><td>413</td><td><span class="status-dot">训练完成</span></td><td>2026-11-10 10:00</td><td>2026-11-10 10:02</td><td>18m</td><td><span class="op-static">训练日志</span></td></tr></tbody>
+      </table>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="instDetailModal">返回</button></div>
+  </div>
+</div>
+
+<!-- 9. 授权管理-节点详情抽屉（1:1 还原原系统：基本信息/子节点信息/授权表，R15） -->
+<div class="modal-mask side" id="authDetailModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>节点详情 · 雄安边缘节点-01</span><button class="modal-close" type="button" data-close="authDetailModal">×</button></div>
+    <div class="modal-body">
+      <div class="sec-title">基本信息</div>
+      <div class="kv-grid">
+        <div><span>节点名称</span><b>雄安边缘节点-01</b></div>
+        <div><span>节点描述</span><b>雄安新区市政道路边缘推理节点</b></div>
+      </div>
+      <div class="sec-title">子节点信息</div>
+      <div class="kv-grid">
+        <div><span>子节点名称</span><b>子推理节点-A1</b></div>
+        <div><span>子节点描述</span><b>主干道摄像头接入节点</b></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn static-ctl" type="button">同步授权信息</button>
+        <button class="btn primary static-ctl" type="button">添加授权</button>
+        <span class="spacer"></span>
+        <input class="inp static-ctl" placeholder="请输入算法ID或名称" style="width:170px" readonly>
+      </div>
+      <div class="notice-bar" data-diff="mod" data-note="R15" data-note-pos="right">
+        删除节点下最后一条授权记录时，直接提示「<b>删除成功</b>」且刷新返回空列表（<span class="diff-old">原：误报「未授权算法」</span>）。
+      </div>
+      <table class="data-table">
+        <thead><tr><th>ID</th><th>算法名称</th><th>状态</th><th>限制</th><th>授权时长</th><th>失效时间</th><th>操作</th></tr></thead>
+        <tbody id="authDetailRows"></tbody>
+      </table>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="authDetailModal">返回</button></div>
+  </div>
+</div>
+
+<!-- 10. 算法管理-算法详情抽屉（1:1 还原原系统：概览/算法信息/算法版本，R18） -->
+<div class="modal-mask side" id="algoEditModal" hidden role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-head"><span>算法详情</span><button class="modal-close" type="button" data-close="algoEditModal">×</button></div>
+    <div class="modal-body">
+      <div class="algo-hero">
+        <div class="algo-cover">算法封面</div>
+        <div style="flex:1;font-size:13px">
+          <div style="margin-bottom:4px"><b>算法名称：</b>道路病害识别算法　<span class="chip-tag">视频</span><span class="chip-tag">单帧</span></div>
+          <div class="field-hint">算法id：A-12　｜　算法英文名称：road_defect_detect</div>
+          <div class="field-hint" style="margin-top:6px">授权数：1　｜　版本数：1　｜　最新版本日期：2026-11-10　｜　最早版本日期：2026-11-10</div>
+        </div>
+      </div>
+
+      <div class="sec-title">算法信息</div>
+      <div class="dlg-row" data-diff="mod" data-note="R18" data-note-pos="right">
+        <label>算法分类</label>
+        <div class="ctl">
+          <div class="combo-box">
+            <input class="inp" id="catFilterInp" placeholder="请选择（展开默认加载字典，支持关键词筛选）" style="width:100%">
+            <div class="combo-list" id="catOptList"></div>
+          </div>
+          <div class="field-hint" style="margin-top:4px"><span class="diff-old">原：展开无数据，输入字符后才出现</span> 默认加载初始字典并保留搜索过滤</div>
+        </div>
+      </div>
+      <div class="dlg-row">
+        <label>算法标签</label>
+        <div class="ctl">
+          <div class="combo-box">
+            <input class="inp" id="tagFilterInp" placeholder="请选择（展开默认加载字典，支持关键词筛选）" style="width:100%">
+            <div class="combo-list" id="tagOptList"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-row"><label>报警音效</label><div class="ctl" style="padding-top:5px;color:var(--ink-2)">暂无</div></div>
+      <div class="dlg-row"><label>算法描述</label><div class="ctl" style="padding-top:5px;color:var(--ink-2)">用于识别城市道路裂缝、坑槽等病害目标（未修改字段静态展示）</div></div>
+
+      <div class="sec-title">算法版本</div>
+      <table class="data-table">
+        <thead><tr><th>镜像ID</th><th>镜像名称</th><th>状态</th><th>镜像版本</th><th>创建时间</th><th>操作</th></tr></thead>
+        <tbody><tr><td>M-08</td><td>road_defect_img</td><td><span class="status-dot">已上架</span></td><td>v1.0</td><td>2026-11-10</td><td><span class="op-static">详情</span><span class="op-static danger">删除</span></td></tr></tbody>
+      </table>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="algoEditModal">返回</button><button class="btn primary" type="button" id="btnSaveAlgoEdit">保存分类与标签</button></div>
+  </div>
+</div>
+
+<!-- ================= 独立需求清单页 ================= -->
+<section class="docpage" id="view-spec" hidden><div class="doc-inner" id="specDocRoot"></div></section>
+
+<!-- ================= 原生右侧需求抽屉 ================= -->
+<dialog class="spec-drawer" id="specDrawer" aria-labelledby="drawerTitle"></dialog>
+
+<!-- ================= 底部悬浮工具条 ================= -->
+<div class="proto-bar" role="navigation" aria-label="原型导航与模式切换">
+  <span class="proto-label">新需求</span>
+  <button class="proto-btn active" data-view="specList" type="button">资源规格</button>
+  <button class="proto-btn" data-view="sysConfig" type="button">系统配置</button>
+  <button class="proto-btn" data-view="roleList" type="button">角色管理</button>
+  <button class="proto-btn" data-view="myModel" type="button">我的模型</button>
+  <span class="proto-sep"></span>
+  <span class="proto-label">缺陷修复</span>
+  <button class="proto-btn" data-view="dataImg" type="button">图像数据</button>
+  <button class="proto-btn" data-view="dataTask" type="button">任务/测评</button>
+  <button class="proto-btn" data-view="pretrain" type="button">预训练模型</button>
+  <button class="proto-btn" data-view="instManage" type="button">实例管理</button>
+  <button class="proto-btn" data-view="authAlgo" type="button">授权/算法</button>
+  <span class="proto-sep"></span>
+  <button class="proto-btn" data-view="spec" type="button">需求清单 <span id="specCountBadge"></span></button>
+  <span class="proto-sep"></span>
+  <button class="proto-btn mode-on" id="modeToggle" type="button" aria-pressed="true">评审态</button>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- =========================================================
+     单一数据源（Single Source of Truth）
+     ========================================================= -->
+<script type="application/json" id="proto-spec">
+{
+  "meta": {
+    "kicker": "需求清单 · 雄安视觉算法生态平台",
+    "title": "资源规格、系统配置优化及 V1.0 缺陷修复",
+    "summary": "包含平台新增能力（资源规格排序、系统配置整合、框架数量配额、模型导出权限与下载）及 V1.0 测试清单确认转入的 9 项缺陷修复需求；未修改区域按原系统 1:1 静态还原。",
+    "version": "v1.2",
+    "updated": "2026-12-03",
+    "baseline": [
+      { "label": "覆盖范围", "value": "管理后台 / 算法开发平台 / 数据处理平台" },
+      { "label": "需求组成", "value": "9 项新功能优化（R01-R09）+ 9 项缺陷修复（R10-R18）" },
+      { "label": "还原原则", "value": "未修改界面与原系统一致（静态无多余交互），仅标出改动点" }
+    ],
+    "nonGoals": [
+      "资源规格排序仅提供「上移 / 下移」最小化交互，不做拖拽排序或手工排序权重列。",
+      "不新建独立「基础框架管理」菜单，框架数量配额由现有镜像管理与实例「切换框架」口径承载。",
+      "我的模型仅支持整模型打包导出，不做多版本管理或单文件勾选导出。",
+      "原缺陷清单 QX-GN-SJSF-004（未复现）、011（总览统计口径不改）、012（与手册一致）不纳入本次改造。"
+    ]
+  },
+  "groups": ["资源规格", "系统配置", "角色与模型导出", "缺陷修复 · 数据处理", "缺陷修复 · 管理后台", "全局与后端规则"],
+  "notes": [
+    {
+      "id": "R01",
+      "no": "01",
+      "group": "资源规格",
+      "view": "specList",
+      "type": "新增",
+      "title": "操作列新增「上移 / 下移」最小化排序",
+      "loc": "管理后台 → 资源管理 → 资源规格",
+      "priority": "P0",
+      "before": "资源规格列表操作列仅含「编辑」「删除」，不支持调整规格展示顺序。",
+      "after": "操作列新增「上移」「下移」按钮，点击即刻与相邻行交换顺序并自动保存。",
+      "rules": [
+        "第 1 行「上移」置灰不可点，最后 1 行「下移」置灰不可点；仅 1 条数据时均置灰。",
+        "任意行处于「创建规格」或行内「编辑」状态时，所有行的「上移 / 下移」暂时禁用。",
+        "新建规格保存后默认追加至列表末尾；删除某行后剩余项自动重排连续序号。"
+      ],
+      "accept": [
+        "点击「上移 / 下移」后序号与位置即时更新，刷新页面后顺序保持。",
+        "新建项目页面的「编码实例资源」「训练资源」下拉选项顺序与资源规格列表一致。"
+      ]
+    },
+    {
+      "id": "R02",
+      "no": "02",
+      "group": "系统配置",
+      "view": "sysConfig",
+      "type": "修改",
+      "title": "合并「界面配置」「功能配置」为「系统配置」",
+      "loc": "管理后台 → 系统管理 → 系统配置",
+      "priority": "P0",
+      "before": "系统管理下分散为「界面配置」与「功能配置」两个平级菜单，无「系统配置」统一入口。",
+      "after": "侧栏合并为统一二级菜单「系统配置」，页内通过「界面配置」「功能配置」双 Tab 复用现有页面。",
+      "rules": [
+        "超管（administrator）可见双 Tab；租户管理员（xask_admin）隐藏「界面配置」Tab，仅展示「功能配置」。",
+        "保留原路由重定向兼容，避免收藏链接失效。"
+      ]
+    },
+    {
+      "id": "R03",
+      "no": "03",
+      "group": "系统配置",
+      "view": "sysConfig",
+      "overlay": "sysTabUi",
+      "type": "修改",
+      "title": "「版权声明」标题调整为「版权/版本声明」",
+      "loc": "系统配置 → 界面配置 Tab",
+      "before": "界面配置底部字段标题为「版权声明」，与需求中“版本声明”口径存在差异。",
+      "after": "字段标签调整为「版权/版本声明」，placeholder 同步更新，输入限制与存储字段保持不变（0/100 字符）。"
+    },
+    {
+      "id": "R04",
+      "no": "04",
+      "group": "系统配置",
+      "view": "sysConfig",
+      "overlay": "sysTabFunc",
+      "type": "新增",
+      "title": "空间配置新增「最大基础框架数量」配额项",
+      "loc": "系统配置 → 功能配置 Tab → 空间配置",
+      "priority": "P0",
+      "before": "空间配置仅含数据集存储空间、大文件存储空间、最大创建套件数量，缺少框架数量配置。",
+      "after": "紧跟「最大创建套件数量」下方新增「最大基础框架数量」数值框（单租户上限，输入 0 表示不限制）。",
+      "rules": [
+        "业务解释口径：基础框架已融合承载于「镜像管理」及实例内「切换框架」功能中，此参数用于限制单租户可创建/引入的自定义框架镜像数量上限。",
+        "非负整数，输入 0 为无限大；超出上限时禁止新增并提示「已达最大框架数量上限」。"
+      ]
+    },
+    {
+      "id": "R05",
+      "no": "05",
+      "group": "系统配置",
+      "view": "sysConfig",
+      "overlay": "sysTabFunc",
+      "type": "新增",
+      "title": "数据安全配置新增「模型导出权限」总开关",
+      "loc": "系统配置 → 功能配置 Tab → 数据安全配置",
+      "priority": "P0",
+      "before": "数据安全配置仅有「可见水印」，无模型导出全局控制开关。",
+      "after": "新增「模型导出权限」单选开关（开启 / 关闭），附提示文案及跳转【角色管理】的快捷链接。",
+      "rules": [
+        "总开关「关闭」时，所有用户在「我的模型」均不可导出。",
+        "总开关「开启」时，按【平台管理 → 角色管理】中的角色授权细粒度生效。"
+      ]
+    },
+    {
+      "id": "R06",
+      "no": "06",
+      "group": "角色与模型导出",
+      "view": "roleList",
+      "overlay": "roleModal",
+      "type": "新增",
+      "title": "角色权限树「我的模型」下新增「模型导出」",
+      "loc": "管理后台 → 平台管理 → 角色管理 → 新建/编辑角色",
+      "priority": "P0",
+      "before": "算法开发权限树仅精确到页面级（工作台 → 我的模型），无导出操作级权限。",
+      "after": "在「算法开发权限 → 工作台 → 我的模型」下新增子节点「模型导出」复选框。",
+      "rules": [
+        "勾选「模型导出」自动联动勾选父节点「我的模型」；取消「我的模型」自动取消「模型导出」。",
+        "存量角色升级后默认不勾选「模型导出」，由管理员按需授予。"
+      ]
+    },
+    {
+      "id": "R07",
+      "no": "07",
+      "group": "角色与模型导出",
+      "view": "myModel",
+      "type": "新增",
+      "title": "「我的模型」操作列新增「导出」按钮",
+      "loc": "算法开发平台 → 工作台 → 我的模型",
+      "priority": "P0",
+      "before": "我的模型列表操作列仅含「详情」「删除」，不支持导出模型文件到本地。",
+      "after": "操作列调整为「详情」「导出」「删除」；有权限时展示「导出」，点击打包下载模型压缩包。",
+      "rules": [
+        "仅当「系统配置总开关 = 开启」且「当前角色拥有模型导出权限」时显示，否则隐藏。",
+        "仅状态为「已导入」的模型可点击导出；「导入中」「导入失败」状态的「导出」按钮置灰禁用。"
+      ]
+    },
+    {
+      "id": "R10",
+      "no": "10",
+      "group": "缺陷修复 · 数据处理",
+      "view": "dataImg",
+      "overlay": "imgDetailModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-001] 图像数据详情备注编辑防遮挡",
+      "loc": "数据处理 → 数据管理 → 图像数据 → 详情（任务详情）",
+      "owner": "前端",
+      "before": "详情页中「备注」行内编辑框被遮挡且无法编辑，需手动缩放浏览器页面才能操作。",
+      "after": "调整详情页备注编辑框层级与容器尺寸，保证默认 100% 缩放下不被遮挡、可直接编辑保存。",
+      "accept": [
+        "1920×1080 与 1366×768 默认缩放下，点击「详情」可直接编辑并保存备注，无遮挡。"
+      ]
+    },
+    {
+      "id": "R11",
+      "no": "11",
+      "group": "缺陷修复 · 数据处理",
+      "view": "dataImg",
+      "overlay": "imgPreprocessModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-002] 数据清洗提交提示与状态对齐",
+      "loc": "数据处理 → 数据管理 → 图像数据 → 预处理（数据清洗弹窗）",
+      "owner": "前端",
+      "before": "点击「确认」后立即提示「数据清洗成功」，但实际仅进入「清洗中」，最终可能变为「清洗失败」。",
+      "after": "提交确认后 Toast 提示改为「清洗任务已提交」，实际成功/失败结果以列表「版本预处理状态」自动刷新为准。",
+      "rules": [
+        "状态为「清洗失败」时，列表状态旁支持悬停/点击查看具体失败原因，不弹强打断弹窗。"
+      ]
+    },
+    {
+      "id": "R12",
+      "no": "12",
+      "group": "缺陷修复 · 数据处理",
+      "view": "dataTask",
+      "overlay": "taskCreateModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-003] 图像任务创建表单补齐必填红点",
+      "loc": "数据处理 → 任务管理 → 图像任务 → + 创建任务",
+      "owner": "前端",
+      "before": "表单中部分参与必填校验的字段（如任务设置区）缺少红色 * 标识，未填时意外弹出必填提示。",
+      "after": "为实际触发必填校验的字段补齐红色 * 必填标识，保持界面标识与校验逻辑一致，不改校验规则。"
+    },
+    {
+      "id": "R13",
+      "no": "13",
+      "group": "缺陷修复 · 数据处理",
+      "view": "dataTask",
+      "overlay": "evalCreateModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-005] 源文件测评查重统一过滤条件",
+      "loc": "数据处理 → 数据测评 → 源文件测评 → + 创建测评",
+      "owner": "后端",
+      "before": "列表为空时，新建测评仍提示「测评名称已存在」（命中历史脏数据或已删除/跨租户记录）。",
+      "after": "清理历史脏数据，并将任务名称唯一性查重条件与列表查询统一为「同租户 + 未逻辑删除」。",
+      "accept": [
+        "列表为空时，输入合法任务名称（如 123）均可正常创建成功并展示在列表中。"
+      ]
+    },
+    {
+      "id": "R14",
+      "no": "14",
+      "group": "缺陷修复 · 管理后台",
+      "view": "pretrain",
+      "overlay": "uploadPretrainModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-006] 预训练模型删除后允许重新上传",
+      "loc": "管理后台 → 开发工具管理 → 预训练模型管理 → + 上传模型",
+      "owner": "后端",
+      "before": "删除已有预训练模型后，再次上传同一个模型包时触发唯一性/重名报错。",
+      "after": "上传查重与唯一键约束排除已逻辑删除记录（或删除时同步清理唯一键），确保删除后重传同包成功。"
+    },
+    {
+      "id": "R15",
+      "no": "15",
+      "group": "缺陷修复 · 管理后台",
+      "view": "authAlgo",
+      "overlay": "authDetailModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-007] 授权节点删最后一条正确提示成功",
+      "loc": "管理后台 → 应用管理 → 授权管理 → 节点详情 → 删除",
+      "owner": "前后端",
+      "before": "删除节点下最后一条授权记录时，实际已删除成功却弹出「未授权算法」错误提示。",
+      "after": "删除接口成功直接提示「删除成功」；刷新节点详情时若无授权记录，接口返回空数组 [] 并展示「暂无信息」。"
+    },
+    {
+      "id": "R16",
+      "no": "16",
+      "group": "缺陷修复 · 管理后台",
+      "view": "instManage",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-008] 失败态实例隐藏「停用」并加校验",
+      "loc": "管理后台 → 资源管理 → 实例管理 → 算法开发",
+      "owner": "前后端",
+      "before": "「创建失败 / 重建失败」状态的实例仍显示「停用」按钮，点击后提示「操作成功」但状态无变化。",
+      "after": "「创建失败 / 重建失败」状态隐藏「停用」按钮；后端停用接口校验状态，非运行态返回明确错误。"
+    },
+    {
+      "id": "R17",
+      "no": "17",
+      "group": "缺陷修复 · 管理后台",
+      "view": "instManage",
+      "overlay": "instDetailModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-009] 实例详情「进入容器」修正 URL 拼写",
+      "loc": "管理后台 → 资源管理 → 实例管理 → 算法开发 → 实例详情",
+      "owner": "前端",
+      "before": "实例详情页「编码GPU容器」中「进入容器」拼接的访问 URL 存在拼写错误，点击无法进入容器。",
+      "after": "修正容器访问 URL 拼写错误，点击「进入容器」可正常跳转打开目标容器开发环境。"
+    },
+    {
+      "id": "R18",
+      "no": "18",
+      "group": "缺陷修复 · 管理后台",
+      "view": "authAlgo",
+      "overlay": "algoEditModal",
+      "type": "修改",
+      "title": "[QX-GN-SJSF-010] 算法详情分类/标签下拉默认加载字典",
+      "loc": "管理后台 → 应用管理 → 算法管理 → 算法详情 → 算法信息",
+      "owner": "前后端",
+      "before": "算法详情页编辑「算法分类」「算法标签」时下拉列表为空，必须手动输入字符后才加载选项。",
+      "after": "下拉框展开时默认加载初始字典列表（如前 50 条），同时保留输入关键词搜索过滤能力。"
+    },
+    {
+      "id": "R08",
+      "no": null,
+      "group": "全局与后端规则",
+      "view": null,
+      "type": "新增",
+      "title": "资源规格排序字段与下游下拉接口联动",
+      "owner": "后端",
+      "before": "资源规格表无排序字段，下拉列表按创建时间/ID 顺序返回。",
+      "after": "资源规格表新增 sort_order 整数排序字段，列表及新建/编辑项目规格下拉接口统一按 sort_order 升序返回。",
+      "rules": [
+        "存量规格按原列表顺序初始化 sort_order（1, 2, 3...），上移/下移接口原子交换相邻两条记录的 sort_order。"
+      ]
+    },
+    {
+      "id": "R09",
+      "no": null,
+      "group": "全局与后端规则",
+      "view": null,
+      "type": "新增",
+      "title": "模型导出双层后端鉴权与文件打包规则",
+      "owner": "后端",
+      "before": "无模型导出下载接口。",
+      "after": "新增模型导出下载接口，服务端强制校验系统总开关 + 用户角色「模型导出」权限 + 租户归属后打包返回压缩包。",
+      "rules": [
+        "无权限直调接口返回 403；导出文件命名为 <模型名称>.zip。"
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(() => {
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const SPEC = JSON.parse($('#proto-spec').textContent);
+  const NOTE_MAP = Object.fromEntries(SPEC.notes.map((n) => [n.id, n]));
+  const TYPE_CLASS = { '新增': 'add', '修改': 'mod', '删除': 'del', '隐藏': 'del', '保持': 'keep' };
+
+  const PAGES = {
+    specList:   { el: $('#view-specList'),   crumb: '资源管理 / <b>资源规格</b>',                plat: 'admin' },
+    sysConfig:  { el: $('#view-sysConfig'),  crumb: '系统管理 / <b>系统配置</b>',                plat: 'admin' },
+    roleList:   { el: $('#view-roleList'),   crumb: '平台管理 / <b>角色管理</b>',                plat: 'admin' },
+    myModel:    { el: $('#view-myModel'),    crumb: '工作台 / <b>我的模型</b>',                  plat: 'algo'  },
+    dataImg:    { el: $('#view-dataImg'),    crumb: '数据管理 / <b>图像数据</b>',                plat: 'data'  },
+    dataTask:   { el: $('#view-dataTask'),   crumb: '任务管理 / <b>图像任务与源文件测评</b>',    plat: 'data'  },
+    pretrain:   { el: $('#view-pretrain'),   crumb: '开发工具管理 / <b>预训练模型管理</b>',      plat: 'admin' },
+    instManage: { el: $('#view-instManage'), crumb: '资源管理 / <b>实例管理</b>',                plat: 'admin' },
+    authAlgo:   { el: $('#view-authAlgo'),   crumb: '应用管理 / <b>授权管理与算法管理</b>',      plat: 'admin' }
+  };
+  const DOCS = { spec: $('#view-spec') };
+
+  let sysRoleIsSuper = true;
+  let sysModelExportOn = true;
+  let demoRoleHasExport = true;
+
+  function closeAllModals() { $$('.modal-mask').forEach((m) => { m.hidden = true; }); }
+  $$('[data-close]').forEach((b) => b.addEventListener('click', () => { const m = document.getElementById(b.dataset.close); if (m) m.hidden = true; }));
+  $$('.modal-mask').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.hidden = true; }));
+
+  function setSysTab(tabKey) {
+    if (!sysRoleIsSuper && tabKey === 'ui') tabKey = 'func';
+    $('#tabBtnUi').classList.toggle('active', tabKey === 'ui');
+    $('#tabBtnFunc').classList.toggle('active', tabKey === 'func');
+    $('#sysPanelUi').hidden = tabKey !== 'ui';
+    $('#sysPanelFunc').hidden = tabKey !== 'func';
+  }
+  function applySysRoleView() {
+    $('#tabBtnUi').hidden = !sysRoleIsSuper;
+    $('#btnToggleSysRole').textContent = sysRoleIsSuper
+      ? '当前视角：超管 administrator（点此切换租户管理员）'
+      : '当前视角：租户管理员 xask_admin（点此切换超管）';
+    if (!sysRoleIsSuper) setSysTab('func');
+    updateTopHeader(currentView);
+  }
+  function setDtTab(tab) {
+    $('#dtTabTask').classList.toggle('active', tab === 'task');
+    $('#dtTabEval').classList.toggle('active', tab === 'eval');
+    $('#dtPanelTask').hidden = tab !== 'task';
+    $('#dtPanelEval').hidden = tab !== 'eval';
+    $('#dtPageTitle').textContent = tab === 'task' ? '图像任务管理' : '源文件测评';
+    $('#dtPerfExtra').hidden = tab !== 'task';
+  }
+  function setAaTab(tab) {
+    $('#aaTabAuth').classList.toggle('active', tab === 'auth');
+    $('#aaTabAlgo').classList.toggle('active', tab === 'algo');
+    $('#aaPanelAuth').hidden = tab !== 'auth';
+    $('#aaPanelAlgo').hidden = tab !== 'algo';
+    $('#aaPageTitle').textContent = tab === 'auth' ? '授权管理' : '算法管理';
+  }
+
+  let editingRoleIdx = 0;
+  function openRoleModal(idx = 0) {
+    editingRoleIdx = idx;
+    const isNew = idx === 'new';
+    const r = isNew ? { name: '', exportPerm: false } : roles[idx];
+    $('#roleModalTitle').textContent = isNew ? '新建角色' : '编辑角色';
+    $('#roleNameInp').value = r.name;
+    $('#modAlgo').checked = true;
+    $('#permMyModel').checked = true;
+    $('#permModelExport').checked = Boolean(r.exportPerm);
+    $('#roleModal').hidden = false;
+  }
+
+  const OVERLAY_HOOKS = {
+    sysTabUi: () => { sysRoleIsSuper = true; applySysRoleView(); setSysTab('ui'); },
+    sysTabFunc: () => { setSysTab('func'); },
+    roleModal: () => { openRoleModal(0); },
+    imgDetailModal: () => { $('#imgDetailModal').hidden = false; },
+    imgPreprocessModal: () => { $('#imgPreprocessModal').hidden = false; },
+    taskCreateModal: () => { setDtTab('task'); $('#taskCreateModal').hidden = false; },
+    evalCreateModal: () => { setDtTab('eval'); $('#evalCreateModal').hidden = false; },
+    uploadPretrainModal: () => { $('#uploadPretrainModal').hidden = false; },
+    instDetailModal: () => { $('#instDetailModal').hidden = false; },
+    authDetailModal: () => { setAaTab('auth'); renderAuthDetail(); $('#authDetailModal').hidden = false; },
+    algoEditModal: () => { setAaTab('algo'); renderAlgoCombos(); $('#algoEditModal').hidden = false; }
+  };
+
+  let currentView = 'specList';
+  function updateTopHeader(key) {
+    const cfg = PAGES[key];
+    if (!cfg) return;
+    $('#topPlatformLabel').textContent = cfg.plat === 'algo' ? '算法开发平台 ▾' : (cfg.plat === 'data' ? '数据平台 ▾' : '管理后台 ▾');
+    $('#siderAdmin').hidden = cfg.plat !== 'admin';
+    $('#siderAlgo').hidden = cfg.plat !== 'algo';
+    $('#siderData').hidden = cfg.plat !== 'data';
+    if (key === 'sysConfig' && sysRoleIsSuper) {
+      $('#topUserLabel').textContent = 'Administrator';
+      $('#topAvatar').textContent = 'S';
+      $('#topTenantLabel').hidden = true;
+    } else {
+      $('#topUserLabel').textContent = 'xask_admin';
+      $('#topAvatar').textContent = 'X';
+      $('#topTenantLabel').hidden = false;
+    }
+  }
+
+  function go(key, updateHash = true) {
+    if (!PAGES[key] && !DOCS[key]) key = 'specList';
+    closeAllModals();
+    currentView = key;
+    const isDoc = Boolean(DOCS[key]);
+    $('#app-shell').hidden = isDoc;
+    Object.entries(DOCS).forEach(([k, el]) => { el.hidden = k !== key; });
+    if (!isDoc) {
+      Object.entries(PAGES).forEach(([k, cfg]) => { cfg.el.hidden = k !== key; });
+      $('#crumb').innerHTML = PAGES[key].crumb;
+      updateTopHeader(key);
+      $$('.sider .nav-item[data-go]').forEach((n) => n.classList.toggle('current', n.dataset.go === key));
+      if (key === 'myModel') renderModelTable();
+    }
+    $$('.proto-btn[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === key));
+    if (updateHash) history.replaceState(null, '', '#' + key);
+    window.scrollTo(0, 0);
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+  }
+
+  function setCleanMode(isClean) {
+    document.body.classList.toggle('mode-clean', isClean);
+    const btn = $('#modeToggle');
+    btn.classList.toggle('mode-on', !isClean);
+    btn.setAttribute('aria-pressed', String(!isClean));
+    btn.textContent = isClean ? '纯净态' : '评审态';
+  }
+  $('#modeToggle').addEventListener('click', () => setCleanMode(!document.body.classList.contains('mode-clean')));
+
+  function initAnnotations(root = document) {
+    $$('[data-note]', root).forEach((el) => {
+      if (el.dataset.noteReady === '1') return;
+      const n = NOTE_MAP[el.dataset.note];
+      if (!n) return;
+      el.dataset.noteReady = '1';
+      el.classList.add('annot-host');
+      const badge = document.createElement('button');
+      badge.type = 'button';
+      const pos = el.dataset.notePos || '';
+      badge.className = 'annot-badge' + (pos === 'right' ? ' right' : '') + (pos === 'inline' ? ' inline' : '');
+      badge.textContent = n.no || n.id;
+      badge.title = `${n.no || n.id} · ${n.title}`;
+      badge.setAttribute('aria-label', `查看需求 ${n.no || n.id} ${n.title}`);
+      badge.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); openNote(n.id); });
+      el.appendChild(badge);
+    });
+  }
+
+  const drawer = $('#specDrawer');
+  function openNote(id) {
+    const n = NOTE_MAP[id];
+    if (!n) return;
+    const order = SPEC.notes.map((x) => x.id);
+    const idx = order.indexOf(id);
+    const prev = order[(idx - 1 + order.length) % order.length];
+    const next = order[(idx + 1) % order.length];
+    const metaChips = [
+      n.loc && `<span class="meta-pill">位置：${esc(n.loc)}</span>`,
+      n.priority && `<span class="meta-pill">优先级：${esc(n.priority)}</span>`,
+      n.owner && `<span class="meta-pill">负责：${esc(n.owner)}</span>`
+    ].filter(Boolean).join('');
+    const blocks = [];
+    if (n.before) blocks.push(`<div class="ba-box old${n.type === '删除' || n.type === '隐藏' ? ' deleted' : ''}"><span class="ba-lab">改前</span><div>${esc(n.before)}</div></div>`);
+    if (n.after) blocks.push(`<div class="ba-box ${n.type === '新增' ? 'add' : 'new'}"><span class="ba-lab">${n.type === '新增' ? '新增内容' : '改后'}</span><div>${esc(n.after)}</div></div>`);
+    const rulesHtml = (n.rules && n.rules.length) ? `<div class="drawer-sec"><h4>关键规则</h4><ol>${n.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ol></div>` : '';
+    const acceptHtml = (n.accept && n.accept.length) ? `<div class="drawer-sec"><h4>验收标准</h4><ul class="check-list">${n.accept.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '';
+    const locateBtn = n.view ? `<button class="btn primary" type="button" data-locate="${esc(n.id)}">定位到原型</button>` : `<button class="btn" type="button" disabled>非页面规则</button>`;
+
+    drawer.innerHTML =
+      `<div class="drawer-head"><div class="drawer-num">${esc(n.no || n.id)}</div><div><div class="drawer-kicker">${esc(n.group)} · ${esc(n.type)}</div><h3 id="drawerTitle">${esc(n.title)}</h3></div><button class="drawer-close" type="button" data-close-drawer aria-label="关闭">×</button></div>` +
+      `<div class="drawer-body">${metaChips ? `<div class="meta-row">${metaChips}</div>` : ''}<div class="ba-stack">${blocks.join('')}</div>${rulesHtml}${acceptHtml}</div>` +
+      `<div class="drawer-foot"><div class="drawer-nav"><button class="btn" type="button" data-prev="${esc(prev)}">上一条</button><button class="btn" type="button" data-next="${esc(next)}">下一条</button></div>${locateBtn}</div>`;
+    if (!drawer.open) drawer.showModal();
+  }
+  function closeDrawer() { if (drawer.open) drawer.close(); }
+
+  function locateNote(id, silent = false) {
+    const n = NOTE_MAP[id];
+    if (!n || !n.view) return;
+    closeDrawer();
+    setCleanMode(false);
+    go(n.view, !silent);
+    if (n.overlay && OVERLAY_HOOKS[n.overlay]) OVERLAY_HOOKS[n.overlay]();
+    setTimeout(() => {
+      const overlayRoot = n.overlay && document.getElementById(n.overlay);
+      const el = (overlayRoot && overlayRoot.querySelector(`[data-note="${id}"]`)) || document.querySelector(`[data-note="${id}"]`);
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.remove('annot-flash');
+      void el.offsetWidth;
+      el.classList.add('annot-flash');
+      setTimeout(() => el.classList.remove('annot-flash'), 1900);
+      if (silent) toast(`已定位到 ${n.no || n.id} · ${n.title}`);
+    }, 120);
+  }
+
+  drawer.addEventListener('click', (e) => {
+    if (e.target === drawer) { closeDrawer(); return; }
+    const hit = e.target.closest('[data-close-drawer],[data-prev],[data-next],[data-locate]');
+    if (!hit) return;
+    if (hit.hasAttribute('data-close-drawer')) closeDrawer();
+    else if (hit.dataset.prev) openNote(hit.dataset.prev);
+    else if (hit.dataset.next) openNote(hit.dataset.next);
+    else if (hit.dataset.locate) locateNote(hit.dataset.locate);
+  });
+
+  function renderSpecDoc() {
+    const m = SPEC.meta;
+    const groups = SPEC.groups || [...new Set(SPEC.notes.map((n) => n.group))];
+    $('#specCountBadge').textContent = `(${SPEC.notes.length})`;
+    const baselineHtml = `<div class="baseline">${m.baseline.map((b) => `<div class="baseline-item"><span class="baseline-label">${esc(b.label)}</span><span class="baseline-value">${esc(b.value)}</span></div>`).join('')}</div>`;
+    const nonGoalsHtml = `<div class="nongoals"><div class="nongoals-title">本次不做（边界声明）</div><ul>${m.nonGoals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`;
+    const bodyHtml = groups.map((g) => {
+      const items = SPEC.notes.filter((n) => n.group === g);
+      if (!items.length) return '';
+      const head = `<tr class="group-hd"><th colspan="4">${esc(g)}</th></tr>`;
+      const rows = items.map((n) => {
+        const cls = TYPE_CLASS[n.type] || 'keep';
+        const noCell = n.view
+          ? `<button class="no-btn" type="button" data-locate-btn="${esc(n.id)}" title="点击定位到原型">${esc(n.no || n.id)}</button>`
+          : `<span class="no-plain" title="非页面规则">${esc(n.id)}</span>`;
+        const diffLines = [
+          n.before ? `<div class="ba-inline"><span class="tag">改前</span><span class="txt-old">${esc(n.before)}</span></div>` : '',
+          n.after ? `<div class="ba-inline"><span class="tag after">${n.type === '新增' ? '新增' : '改后'}</span><span class="txt-new">${esc(n.after)}</span></div>` : '',
+          (n.rules && n.rules.length) ? `<div class="rule-hint">规则：${esc(n.rules[0])}${n.rules.length > 1 ? `（共 ${n.rules.length} 条，点此行看详情）` : ''}</div>` : ''
+        ].join('');
+        return `<tr class="spec-row" data-note-row="${esc(n.id)}"><td>${noCell}</td><td><b>${esc(n.title)}</b>${n.loc ? `<div class="rule-hint">${esc(n.loc)}</div>` : ''}</td><td><span class="type-pill ${cls}">${esc(n.type)}</span></td><td>${diffLines}</td></tr>`;
+      }).join('');
+      return `<tbody>${head}${rows}</tbody>`;
+    }).join('');
+
+    $('#specDocRoot').innerHTML =
+      `<div class="dp-kicker">${esc(m.kicker)}</div><h1>${esc(m.title)}</h1><p class="dp-sub">${esc(m.summary)}</p>` +
+      `<div class="dp-meta"><span>版本 <b>${esc(m.version)}</b></span><span>更新于 <b>${esc(m.updated)}</b></span><span>共 <b>${SPEC.notes.length}</b> 项改动</span></div>` +
+      baselineHtml + nonGoalsHtml +
+      `<div class="legend-bar"><span><button class="no-btn" type="button" style="cursor:default">01</button> 点击编号直接定位原型</span><span>点击任意行展开规则详情</span><span><span data-proto-only style="cursor:default">演示项</span> 开发不实现</span></div>` +
+      `<table class="spec-table"><colgroup><col style="width:64px"><col style="width:270px"><col style="width:76px"><col></colgroup><thead><tr><th>编号</th><th>改动点</th><th>类型</th><th>改前 → 改后</th></tr></thead>${bodyHtml}</table>`;
+  }
+  $('#specDocRoot').addEventListener('click', (e) => {
+    const locBtn = e.target.closest('[data-locate-btn]');
+    if (locBtn) { e.stopPropagation(); locateNote(locBtn.dataset.locateBtn); return; }
+    const row = e.target.closest('[data-note-row]');
+    if (row) openNote(row.dataset.noteRow);
+  });
+
+  /* ================= 业务 1：资源规格 ================= */
+  let specs = [
+    { card: 1, cpu: 8,  ram: 16  },
+    { card: 1, cpu: 16, ram: 64  },
+    { card: 2, cpu: 8,  ram: 64  },
+    { card: 5, cpu: 32, ram: 100 }
+  ];
+  let editingSpecIdx = null;
+  function specEditorHtml(item, rowNo) {
+    return `<tr class="editing"><td>${rowNo}</td><td><span class="inline-num"><input id="edCard" type="number" min="0" value="${item.card}">卡</span><span class="inline-num"><input id="edCpu" type="number" min="0" value="${item.cpu}">核</span><span class="inline-num"><input id="edRam" type="number" min="0" value="${item.ram}">G</span></td><td><button class="op-link" type="button" data-save-spec>保存</button><button class="op-link muted" type="button" data-cancel-spec>取消</button></td></tr>`;
+  }
+  function renderSpecTable() {
+    const tbody = $('#specRows');
+    const isEditing = editingSpecIdx !== null;
+    let html = specs.map((s, i) => {
+      if (editingSpecIdx === i) return specEditorHtml(s, i + 1);
+      const disUp = isEditing || i === 0;
+      const disDown = isEditing || i === specs.length - 1;
+      return `<tr><td>${i + 1}</td><td>${s.card}卡　${s.cpu}核　${s.ram}G</td><td><span class="annot-inline-box" data-diff="add" style="margin-right:8px"><button class="op-link" type="button" data-move-up="${i}" ${disUp ? 'disabled' : ''}>上移</button><button class="op-link" type="button" data-move-down="${i}" ${disDown ? 'disabled' : ''}>下移</button></span><button class="op-link" type="button" data-edit-spec="${i}" ${isEditing ? 'disabled' : ''}>编辑</button><button class="op-link danger" type="button" data-del-spec="${i}" ${isEditing ? 'disabled' : ''}>删除</button></td></tr>`;
+    }).join('');
+    if (editingSpecIdx === 'new') html += specEditorHtml({ card: 0, cpu: 0, ram: 0 }, specs.length + 1);
+    tbody.innerHTML = html || `<tr><td colspan="3"><div class="empty-state"><b>暂无资源规格</b></div></td></tr>`;
+    $('#btnNewSpec').disabled = isEditing;
+  }
+  $('#btnNewSpec').addEventListener('click', () => { if (editingSpecIdx === null) { editingSpecIdx = 'new'; renderSpecTable(); } });
+  $('#specRows').addEventListener('click', (e) => {
+    const up = e.target.closest('[data-move-up]'); const down = e.target.closest('[data-move-down]');
+    const edit = e.target.closest('[data-edit-spec]'); const del = e.target.closest('[data-del-spec]');
+    if (up && !up.disabled) { const i = Number(up.dataset.moveUp); [specs[i - 1], specs[i]] = [specs[i], specs[i - 1]]; renderSpecTable(); toast('排序已上移并自动保存'); return; }
+    if (down && !down.disabled) { const i = Number(down.dataset.moveDown); [specs[i], specs[i + 1]] = [specs[i + 1], specs[i]]; renderSpecTable(); toast('排序已下移并自动保存'); return; }
+    if (edit && !edit.disabled) { editingSpecIdx = Number(edit.dataset.editSpec); renderSpecTable(); return; }
+    if (del && !del.disabled) { specs.splice(Number(del.dataset.delSpec), 1); renderSpecTable(); toast('已删除规格'); return; }
+    if (e.target.closest('[data-cancel-spec]')) { editingSpecIdx = null; renderSpecTable(); return; }
+    if (e.target.closest('[data-save-spec]')) {
+      const vals = [Number($('#edCard').value), Number($('#edCpu').value), Number($('#edRam').value)];
+      if (vals.some((v) => !Number.isInteger(v) || v < 0) || vals.every((v) => v === 0)) { toast('请填写非负整数，且至少一项大于 0'); return; }
+      const item = { card: vals[0], cpu: vals[1], ram: vals[2] };
+      if (editingSpecIdx === 'new') specs.push(item); else specs[editingSpecIdx] = item;
+      editingSpecIdx = null; renderSpecTable(); toast('资源规格已保存');
+    }
+  });
+  $('#btnPreviewProject').addEventListener('click', () => {
+    const opts = specs.map((s, i) => `<option>${i + 1}. ${s.card}卡 ${s.cpu}核 ${s.ram}G</option>`).join('');
+    $('#previewCodeSpec').innerHTML = opts; $('#previewTrainSpec').innerHTML = opts;
+    $('#projectPreviewModal').hidden = false;
+  });
+
+  /* ================= 业务 2：系统配置 ================= */
+  $$('[data-sys-tab]').forEach((b) => b.addEventListener('click', () => setSysTab(b.dataset.sysTab)));
+  $('#btnToggleSysRole').addEventListener('click', () => { sysRoleIsSuper = !sysRoleIsSuper; applySysRoleView(); });
+  $('#cfgCopyright').addEventListener('input', (e) => { $('#copyrightCount').textContent = `${e.target.value.length}/100`; });
+  $('#btnSaveUiCfg').addEventListener('click', () => toast('界面配置已保存'));
+  $$('input[name="cfgModelExport"]').forEach((r) => r.addEventListener('change', (e) => { sysModelExportOn = e.target.value === 'on'; }));
+  $('#btnSaveFuncCfg').addEventListener('click', () => {
+    const fw = Number($('#cfgFrameworkMax').value);
+    if (!Number.isInteger(fw) || fw < 0) { toast('最大基础框架数量须为非负整数（0 为不限制）'); return; }
+    sysModelExportOn = $('input[name="cfgModelExport"]:checked').value === 'on';
+    toast('功能配置已保存');
+  });
+
+  /* ================= 业务 3：角色管理 ================= */
+  let roles = [
+    { id: 134, name: '算法研发工程师', exportPerm: true,  users: 6, created: '2026-11-11 16:35' },
+    { id: 133, name: '数据标注员',     exportPerm: false, users: 4, created: '2026-11-11 10:34' },
+    { id: 132, name: '竞赛评审员',     exportPerm: false, users: 2, created: '2026-10-28 09:15' }
+  ];
+  function renderRoleTable() {
+    const kw = ($('#roleSearch').value || '').trim().toLowerCase();
+    const list = roles.map((r, i) => ({ ...r, _i: i })).filter((r) => !kw || r.name.toLowerCase().includes(kw));
+    const tbody = $('#roleRows');
+    tbody.innerHTML = list.length ? list.map((r, idx) =>
+      `<tr><td>${r.id}</td><td>${esc(r.name)}</td><td>${r.users}</td><td>${esc(r.created)}</td><td>` +
+      (idx === 0 ? `<span class="annot-inline-box" data-note="R06" data-note-pos="inline" style="margin-right:10px"><button class="op-link" type="button" data-edit-role="${r._i}">编辑</button></span>` : `<button class="op-link" type="button" data-edit-role="${r._i}">编辑</button>`) +
+      `<span class="op-static danger">删除</span></td></tr>`
+    ).join('') : `<tr><td colspan="5"><div class="empty-state"><b>暂无匹配角色</b></div></td></tr>`;
+    initAnnotations(tbody);
+  }
+  $('#roleSearch').addEventListener('input', renderRoleTable);
+  $('#btnNewRole').addEventListener('click', () => openRoleModal('new'));
+  $('#roleRows').addEventListener('click', (e) => {
+    const ed = e.target.closest('[data-edit-role]');
+    if (ed) openRoleModal(Number(ed.dataset.editRole));
+  });
+  $('#permModelExport').addEventListener('change', (e) => { if (e.target.checked) $('#permMyModel').checked = true; });
+  $('#permMyModel').addEventListener('change', (e) => { if (!e.target.checked) $('#permModelExport').checked = false; });
+  $('#btnSaveRole').addEventListener('click', () => {
+    const name = $('#roleNameInp').value.trim(); if (!name) { toast('请输入角色名称'); return; }
+    const exportPerm = $('#permModelExport').checked;
+    if (editingRoleIdx === 'new') roles.unshift({ id: 135 + roles.length, name, exportPerm, users: 0, created: '2026-12-03 17:20' });
+    else { roles[editingRoleIdx].name = name; roles[editingRoleIdx].exportPerm = exportPerm; if (editingRoleIdx === 0) demoRoleHasExport = exportPerm; }
+    $('#roleModal').hidden = true; renderRoleTable(); toast('角色权限已保存');
+  });
+
+  /* ================= 业务 4：我的模型 ================= */
+  const models = [
+    { id: 102, name: 'yolov8_road_defect', size: '128 MB', status: '已导入',   time: '2026-11-28 14:20', desc: '道路病害检测微调模型' },
+    { id: 103, name: 'helmet_detect_v2',   size: '86 MB',  status: '导入中',   time: '2026-12-03 16:05', desc: '安全帽识别新版本' },
+    { id: 104, name: 'ocr_plate_test',     size: '—',      status: '导入失败', time: '2026-12-02 09:41', desc: '车牌识别测试模型' }
+  ];
+  function renderModelTable() {
+    const canExport = sysModelExportOn && demoRoleHasExport;
+    $('#btnToggleModelPerm').textContent = demoRoleHasExport ? '演示：切换角色导出权限（当前：已授权）' : '演示：切换角色导出权限（当前：未授权）';
+    $('#modelExportStatusTip').textContent = `当前导出生效状态：系统总开关「${sysModelExportOn ? '开启' : '关闭'}」 + 当前角色「${demoRoleHasExport ? '已授权' : '未授权'}」 → ${canExport ? '显示「导出」按钮' : '隐藏「导出」按钮'}`;
+    const kw = ($('#modelSearch').value || '').trim().toLowerCase();
+    const list = models.filter((m) => !kw || `${m.name} ${m.desc}`.toLowerCase().includes(kw));
+    const tbody = $('#modelRows');
+    tbody.innerHTML = list.length ? list.map((m, idx) => {
+      const dotCls = m.status === '导入中' ? ' loading' : (m.status === '导入失败' ? ' failed' : '');
+      const disExport = m.status !== '已导入';
+      const exportBtn = canExport
+        ? (idx === 0 ? `<span class="annot-inline-box" data-diff="add" data-note="R07" data-note-pos="inline" style="margin-right:10px"><button class="op-link" type="button" data-export-model="${esc(m.name)}" ${disExport ? 'disabled' : ''}>导出</button></span>` : `<button class="op-link" type="button" data-export-model="${esc(m.name)}" ${disExport ? 'disabled' : ''}>导出</button>`)
+        : '';
+      return `<tr><td>${m.id}</td><td><b>${esc(m.name)}</b></td><td>${esc(m.size)}</td><td><span class="status-dot${dotCls}">${esc(m.status)}</span></td><td>${esc(m.time)}</td><td>${esc(m.desc)}</td><td><span class="op-static">详情</span>${exportBtn}<span class="op-static danger">删除</span></td></tr>`;
+    }).join('') : `<tr><td colspan="7"><div class="empty-state"><b>暂无匹配模型</b></div></td></tr>`;
+    initAnnotations(tbody);
+  }
+  $('#modelSearch').addEventListener('input', renderModelTable);
+  $('#btnToggleModelPerm').addEventListener('click', () => { demoRoleHasExport = !demoRoleHasExport; renderModelTable(); });
+  $('#modelRows').addEventListener('click', (e) => {
+    const exp = e.target.closest('[data-export-model]');
+    if (exp && !exp.disabled) toast(`正在打包模型文件，即将下载 ${exp.dataset.exportModel}.zip`);
+  });
+
+  /* ================= 业务 5：图像数据管理（1:1 原系统，R10 / R11） ================= */
+  let imgDataList = [
+    { id: '7bce5862...', name: 'test001', type: '图像', status: '清洗失败', user: 'xask_admin', time: '2026-11-10 10:15', remark: '测试数据 test001' }
+  ];
+  function renderImgDataTable() {
+    const tbody = $('#imgDataRows');
+    tbody.innerHTML = imgDataList.map((d) => {
+      const cls = d.status === '清洗中' ? ' loading' : (d.status === '清洗失败' ? ' failed' : '');
+      const reason = d.status === '清洗失败' ? ' title="失败原因：图片格式损坏（2张）"' : '';
+      return `<tr><td>${esc(d.id)}</td><td><b>${esc(d.name)}</b></td><td>${esc(d.type)}</td><td><span class="status-dot${cls}"${reason}>${esc(d.status)}</span></td><td>${esc(d.user)}</td><td>${esc(d.time)}</td><td>` +
+        `<span class="annot-inline-box" data-note="R10" data-note-pos="inline" style="margin-right:8px"><button class="op-link" type="button" data-open-img-detail>详情</button></span>` +
+        `<span class="annot-inline-box" data-note="R11" data-note-pos="inline" style="margin-right:8px"><button class="op-link" type="button" data-open-img-pre>预处理</button></span>` +
+        `<span class="op-static danger">删除</span>` +
+      `</td></tr>`;
+    }).join('');
+    initAnnotations(tbody);
+  }
+  $('#imgDataRows').addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-img-detail]')) { $('#imgRemarkTxt').value = imgDataList[0].remark; $('#imgDetailModal').hidden = false; }
+    if (e.target.closest('[data-open-img-pre]')) { $('#imgPreprocessModal').hidden = false; }
+  });
+  $('#btnSaveImgRemark').addEventListener('click', () => {
+    imgDataList[0].remark = $('#imgRemarkTxt').value.trim();
+    toast('备注信息已保存');
+  });
+  $('#btnConfirmPreprocess').addEventListener('click', () => {
+    imgDataList[0].status = '清洗中';
+    $('#imgPreprocessModal').hidden = true;
+    renderImgDataTable();
+    toast('清洗任务已提交');
+  });
+  $('#btnSimCleanDone').addEventListener('click', () => {
+    imgDataList[0].status = imgDataList[0].status === '清洗失败' ? '清洗完成/待增强' : '清洗失败';
+    renderImgDataTable();
+    toast(`列表状态已轮询更新为「${imgDataList[0].status}」`);
+  });
+
+  /* ================= 业务 6：图像任务 & 源文件测评（1:1 原系统，R12 / R13） ================= */
+  $$('[data-dt-tab]').forEach((b) => b.addEventListener('click', () => setDtTab(b.dataset.dtTab)));
+  let taskList = [{ id: 201, name: '安全帽标注任务', ann: '0/320', rev: '0/320', time: '2026-11-09 14:10' }];
+  let evalList = [];
+  function renderTaskAndEval() {
+    $('#taskRows').innerHTML = taskList.map((t) =>
+      `<tr><td>${t.id}</td><td>${esc(t.name)}</td><td>${esc(t.ann)}</td><td>${esc(t.rev)}</td><td>${esc(t.time)}</td><td>` +
+      `<span class="op-static">领取</span><span class="op-static disabled">审核</span><span class="op-static">详情</span><span class="op-static">智能标注</span><span class="op-static">上传标注</span><span class="op-static">导出</span><span class="op-static danger">删除</span>` +
+      `</td></tr>`
+    ).join('');
+    $('#evalRows').innerHTML = evalList.length
+      ? evalList.map((e) => `<tr><td>${esc(e.fid)}</td><td>${e.tid}</td><td><b>${esc(e.name)}</b></td><td><span class="status-dot">${esc(e.status)}</span></td><td>${esc(e.time)}</td><td><span class="op-static">详情</span><span class="op-static danger">删除</span></td></tr>`).join('')
+      : `<tr><td colspan="6"><div class="empty-state"><b>暂无信息</b>点击「+ 创建测评」输入任务名称「123」验证不再误报重名</div></td></tr>`;
+  }
+  $('#btnOpenTaskCreate').addEventListener('click', () => { $('#taskCreateModal').hidden = false; });
+  $('#btnConfirmTaskCreate').addEventListener('click', () => {
+    const name = $('#newTaskName').value.trim();
+    if (!name || !$('#newTaskSeg').value) { toast('请完整填写所有带 * 必填项'); return; }
+    taskList.unshift({ id: 202 + taskList.length, name, ann: '0/320', rev: '0/320', time: '2026-12-03 17:40' });
+    $('#taskCreateModal').hidden = true; renderTaskAndEval(); toast('图像任务创建成功');
+  });
+  $('#btnOpenEvalCreate').addEventListener('click', () => { $('#evalCreateModal').hidden = false; });
+  $('#btnConfirmEvalCreate').addEventListener('click', () => {
+    const name = $('#newEvalName').value.trim();
+    if (!name) { toast('请输入任务名称'); return; }
+    if (evalList.some((x) => x.name === name)) { toast('当前租户列表已存在同名测评'); return; }
+    evalList.unshift({ fid: '7bce5862...', tid: 301 + evalList.length, name, status: '测评中', time: '2026-12-03 17:42' });
+    $('#evalCreateModal').hidden = true; renderTaskAndEval(); toast(`测评任务「${name}」创建成功`);
+  });
+
+  /* ================= 业务 7：预训练模型管理（1:1 原系统，R14） ================= */
+  let pretrainList = [
+    { name: 'resnet50_base', fw: 'torch2.7.0', desc: '基础骨干网络预训练权重', size: '98 MB', src: '本租户', status: '已下架' }
+  ];
+  function renderPretrainTable() {
+    $('#pretrainRows').innerHTML = pretrainList.length
+      ? pretrainList.map((p, i) => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.fw)}</td><td>${esc(p.desc)}</td><td>${esc(p.size)}</td><td>${esc(p.src)}</td><td>${esc(p.status)}</td><td><span class="op-static">复制地址</span><button class="op-link danger" type="button" data-del-pre="${i}">删除</button></td></tr>`).join('')
+      : `<tr><td colspan="7"><div class="empty-state"><b>暂无信息</b>现可点击「+ 上传模型」重新上传已删除的同名模型</div></td></tr>`;
+  }
+  $('#pretrainRows').addEventListener('click', (e) => {
+    const d = e.target.closest('[data-del-pre]');
+    if (d) { const name = pretrainList[Number(d.dataset.delPre)].name; pretrainList.splice(Number(d.dataset.delPre), 1); renderPretrainTable(); toast(`已删除 ${name}，现可重新上传同名模型`); }
+  });
+  $('#btnOpenUploadPretrain').addEventListener('click', () => { $('#uploadPretrainModal').hidden = false; });
+  $('#btnConfirmUploadPretrain').addEventListener('click', () => {
+    const name = $('#uploadPretrainName').value.trim();
+    if (!name) { toast('请输入模型名称'); return; }
+    if (pretrainList.some((x) => x.name === name)) { toast('当前列表中已存在同名模型'); return; }
+    pretrainList.unshift({ name, fw: 'torch2.7.0', desc: '重新上传的模型权重', size: '98 MB', src: '本租户', status: '已上架' });
+    $('#uploadPretrainModal').hidden = true; renderPretrainTable(); toast(`模型「${name}」上传成功`);
+  });
+
+  /* ================= 业务 8：实例管理（1:1 原系统，R16 / R17） ================= */
+  const instList = [
+    { user: 'xask_admin', id: 801, proj: '道路病害检测项目', arch: 'GPU', status: '编码中',   created: '2026-11-10 09:20', updated: '2026-11-11 14:10' },
+    { user: 'xask_admin', id: 802, proj: '安全帽识别项目',   arch: 'GPU', status: '创建失败', created: '2026-11-10 11:05', updated: '2026-11-10 11:06' },
+    { user: 'xask_admin', id: 803, proj: '车牌OCR识别项目',  arch: 'GPU', status: '重建失败', created: '2026-11-11 08:40', updated: '2026-11-11 08:42' },
+    { user: 'xask_admin', id: 804, proj: '积水监测项目',     arch: 'GPU', status: '已停用',   created: '2026-11-08 16:00', updated: '2026-11-09 10:00' }
+  ];
+  function renderInstTable() {
+    const tbody = $('#instRows');
+    tbody.innerHTML = instList.map((it, idx) => {
+      const isFail = it.status === '创建失败' || it.status === '重建失败';
+      const dotCls = isFail ? ' failed' : (it.status === '已停用' ? ' stopped' : '');
+      let ops = '';
+      if (idx === 0) {
+        ops = `<span class="annot-inline-box" data-note="R17" data-note-pos="inline" style="margin-right:8px"><button class="op-link" type="button" data-open-inst-detail>详情</button></span><span class="op-static danger">停用</span>`;
+      } else if (isFail) {
+        ops = `<span class="op-static">详情</span>` + (idx === 1
+          ? `<span class="annot-inline-box" data-diff="del" data-note="R16" data-note-pos="inline"><s>停用</s></span>`
+          : `<span class="annot-inline-box" data-diff="del"><s>停用</s></span>`);
+      } else {
+        ops = `<span class="op-static">详情</span><span class="op-static">启用</span>`;
+      }
+      return `<tr><td>${esc(it.user)}</td><td>${it.id}</td><td><b>${esc(it.proj)}</b></td><td>${esc(it.arch)}</td><td><span class="status-dot${dotCls}">${esc(it.status)}</span></td><td>${esc(it.created)}</td><td>${esc(it.updated)}</td><td>${ops}</td></tr>`;
+    }).join('');
+    initAnnotations(tbody);
+  }
+  $('#instRows').addEventListener('click', (e) => {
+    if (e.target.closest('[data-open-inst-detail]')) $('#instDetailModal').hidden = false;
+  });
+  $('#btnEnterContainer').addEventListener('click', () => toast('URL 拼写已修正，正在打开容器：http://vae.aixiongan.com.cn/ide/container/801'));
+
+  /* ================= 业务 9：授权管理 & 算法管理（1:1 原系统，R15 / R18） ================= */
+  $$('[data-aa-tab]').forEach((b) => b.addEventListener('click', () => setAaTab(b.dataset.aaTab)));
+  let authItems = [{ id: 12, algo: '道路病害识别算法', status: '已授权', limit: '4路', duration: '365天', expire: '2027-11-10' }];
+  function renderAuthNodes() {
+    const tbody = $('#authNodeRows');
+    tbody.innerHTML = `<tr><td>2</td><td><b>雄安边缘节点-01</b></td><td>1</td><td>2026-11-01 10:00</td><td>` +
+      `<span class="annot-inline-box" data-note="R15" data-note-pos="inline"><button class="op-link" type="button" id="btnOpenAuthDetail">详情</button></span>` +
+    `</td></tr>`;
+    initAnnotations(tbody);
+  }
+  function renderAuthDetail() {
+    $('#authDetailRows').innerHTML = authItems.length
+      ? authItems.map((a, i) => `<tr><td>${a.id}</td><td>${esc(a.algo)}</td><td><span class="status-dot">${esc(a.status)}</span></td><td>${esc(a.limit)}</td><td>${esc(a.duration)}</td><td>${esc(a.expire)}</td><td><button class="op-link danger" type="button" data-del-auth="${i}">删除</button></td></tr>`).join('')
+      : `<tr><td colspan="7"><div class="empty-state"><b>暂无信息</b>（已正常返回空列表，无「未授权算法」误报）</div></td></tr>`;
+  }
+  $('#authNodeRows').addEventListener('click', (e) => {
+    if (e.target.closest('#btnOpenAuthDetail')) { renderAuthDetail(); $('#authDetailModal').hidden = false; }
+  });
+  $('#authDetailRows').addEventListener('click', (e) => {
+    const d = e.target.closest('[data-del-auth]');
+    if (d) { authItems.splice(Number(d.dataset.delAuth), 1); renderAuthDetail(); toast('删除成功'); }
+  });
+
+  const CAT_DICT = ['交通治理', '城市安全', '工地监管', '市政设施', '生态环保', '智慧园区'];
+  const TAG_DICT = ['道路病害', '安全帽检测', '违停识别', '烟火告警', '积水识别', '车牌OCR'];
+  let selCat = '交通治理';
+  let selTags = new Set(['道路病害']);
+
+  function renderAlgoTable() {
+    const tbody = $('#algoRows');
+    tbody.innerHTML = `<tr><td>A-12</td><td><b>道路病害识别算法</b></td><td>视频 / 单帧</td><td><span class="status-dot">已上架</span></td><td>2026-11-10 11:20</td><td>1</td><td>` +
+      `<span class="annot-inline-box" data-note="R18" data-note-pos="inline" style="margin-right:8px"><button class="op-link" type="button" id="btnOpenAlgoEdit">详情</button></span>` +
+      `<span class="op-static danger">删除</span>` +
+    `</td></tr>`;
+    initAnnotations(tbody);
+  }
+  function renderAlgoCombos() {
+    const ck = ($('#catFilterInp').value || '').trim();
+    const tk = ($('#tagFilterInp').value || '').trim();
+    $('#catOptList').innerHTML = CAT_DICT.filter((c) => !ck || c.includes(ck)).map((c) => `<span class="combo-opt${c === selCat ? ' selected' : ''}" data-pick-cat="${esc(c)}">${esc(c)}</span>`).join('');
+    $('#tagOptList').innerHTML = TAG_DICT.filter((t) => !tk || t.includes(tk)).map((t) => `<span class="combo-opt${selTags.has(t) ? ' selected' : ''}" data-pick-tag="${esc(t)}">${esc(t)}</span>`).join('');
+  }
+  $('#algoRows').addEventListener('click', (e) => {
+    if (e.target.closest('#btnOpenAlgoEdit')) { $('#catFilterInp').value = ''; $('#tagFilterInp').value = ''; renderAlgoCombos(); $('#algoEditModal').hidden = false; }
+  });
+  $('#catFilterInp').addEventListener('input', renderAlgoCombos);
+  $('#tagFilterInp').addEventListener('input', renderAlgoCombos);
+  $('#catOptList').addEventListener('click', (e) => { const c = e.target.closest('[data-pick-cat]'); if (c) { selCat = c.dataset.pickCat; renderAlgoCombos(); } });
+  $('#tagOptList').addEventListener('click', (e) => { const t = e.target.closest('[data-pick-tag]'); if (t) { const v = t.dataset.pickTag; if (selTags.has(v)) selTags.delete(v); else selTags.add(v); renderAlgoCombos(); } });
+  $('#btnSaveAlgoEdit').addEventListener('click', () => { $('#algoEditModal').hidden = true; toast(`已保存：分类「${selCat}」，标签「${[...selTags].join('、')}」`); });
+
+  /* ================= 全局导航与初始化 ================= */
+  $$('[data-go]').forEach((el) => el.addEventListener('click', () => go(el.dataset.go)));
+  $$('.proto-btn[data-view]').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.open) closeAllModals(); });
+
+  initAnnotations();
+  renderSpecDoc();
+  renderSpecTable();
+  renderRoleTable();
+  renderModelTable();
+  renderImgDataTable();
+  renderTaskAndEval();
+  renderPretrainTable();
+  renderInstTable();
+  renderAuthNodes();
+  renderAlgoTable();
+  applySysRoleView();
+
+  const params = new URLSearchParams(location.search);
+  setCleanMode(params.get('mode') === 'clean');
+  const initHash = location.hash ? location.hash.slice(1) : '';
+  if (NOTE_MAP[initHash] && NOTE_MAP[initHash].view) locateNote(initHash, true);
+  else if (PAGES[initHash] || DOCS[initHash]) go(initHash, false);
+  else go('specList', false);
+})();
+</script>
+</body>
+</html>
