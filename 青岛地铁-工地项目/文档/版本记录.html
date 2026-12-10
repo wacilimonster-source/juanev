@@ -85,8 +85,36 @@
 
   <header>
     <h1>青岛地铁-工地项目</h1>
-    <p class="desc">原型与文档版本记录 · 共 4 个版本，新记录在最上方</p>
+    <p class="desc">原型与文档版本记录 · 共 5 个版本，新记录在最上方</p>
   </header>
+
+  <article class="entry">
+    <div class="meta">
+      <div class="date">2026-12-10</div>
+      <div class="type">原型</div>
+    </div>
+    <div class="body">
+      <div class="head">
+        <a class="file" href="../原型/人脸抓拍机布控库自维护设计稿20261210.html">人脸抓拍机布控库自维护设计稿</a>
+        <span class="badge">最新</span>
+        <span class="ver">2026-12-10 版</span>
+      </div>
+      <ul class="changes">
+        <li><span class="req mod">需求 5 · 改动</span>列表「布控库」列由仅人脸抓拍机扩展为对全部设备生效，未关联布控库的设备显示 --</li>
+        <li><span class="req mod">需求 6 · 改动</span>抓图列改为沿用现系统图片区域，显示最近一次抓拍图并支持点击预览，未填写抓图参数时显示现系统默认占位图</li>
+        <li><span class="req doc">原型 · 改动</span>设备管理页整体对齐现系统：分组区改为可增删改的多级分组树，列表新增勾选列、设备模式与设备状态筛选、分页、搜索图标按钮</li>
+        <li><span class="req doc">原型 · 新增</span>新增分组弹窗（添加组别 / 新增组别 / 编辑组别 / 删除确认，默认组不可删除）</li>
+        <li><span class="req doc">原型 · 新增</span>新增「更多操作」菜单（删除 / 导出 / 全部导出）与批量删除确认，勾选后行内编辑、删除置灰</li>
+        <li><span class="req doc">原型 · 新增</span>新增自动搜索弹窗：按 IP 段搜索摄像头视频流，逐条完善信息后批量添加</li>
+        <li><span class="req doc">原型 · 新增</span>新增 NVR 通道设备信息弹窗：按通道数逐条添加、修改、删除通道设备</li>
+        <li><span class="req doc">原型 · 改动</span>添加/编辑设备抽屉字段与校验对齐现系统：设备模式改用编码值，补 NVR 名称与通道数、设备坐标、接入协议与流媒体 URL、备注，设备厂家改为单选，编辑态字段禁用并补格式校验</li>
+        <li><span class="req doc">原型 · 改动</span>批量添加导入后不再弹结果弹窗，改为提示前往系统提醒查看并下载结果文件</li>
+        <li><span class="req doc">原型 · 改动</span>列表配置信息列由「算法实例」弹窗改为悬浮提示，删除确认文案与状态样式对齐现系统</li>
+        <li><span class="req doc">原型 · 改动</span>顶部导航与左侧导航对齐现系统：平台名改为「极星算法推理平台」，顶部菜单补下拉箭头与消息铃铛，左侧导航「场景提示词」改为「场景接入」并补图标与新增入口</li>
+        <li><span class="req doc">文档 · 补充</span>新模型表布控库列改为「无维护入口」，并补充列表布控库列对全部设备生效的说明</li>
+      </ul>
+    </div>
+  </article>
 
   <article class="entry">
     <div class="meta">
@@ -96,7 +124,7 @@
     <div class="body">
       <div class="head">
         <a class="file" href="../原型/人脸抓拍机布控库自维护设计稿20261126.html">人脸抓拍机布控库自维护设计稿</a>
-        <span class="badge">最新</span>
+        <span class="badge old">历史</span>
         <span class="ver">2026-11-26 版</span>
       </div>
       <ul class="changes">
