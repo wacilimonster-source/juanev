@@ -85,8 +85,41 @@
 
   <header>
     <h1>青岛地铁-工地项目</h1>
-    <p class="desc">原型与文档版本记录 · 共 5 个版本，新记录在最上方</p>
+    <p class="desc">原型与文档版本记录 · 共 6 个版本，新记录在最上方</p>
   </header>
+
+  <article class="entry">
+    <div class="meta">
+      <div class="date">2026-12-14</div>
+      <div class="type">原型</div>
+    </div>
+    <div class="body">
+      <div class="head">
+        <a class="file" href="../原型/ROI结果过滤改造需求20261214.html">ROI 结果过滤改造需求</a>
+        <span class="badge">最新</span>
+        <span class="ver">2026-12-14 版</span>
+      </div>
+      <ul class="changes">
+        <li><span class="req mod">需求 01 · 改动</span>阶段 ROI 开关由推理前裁剪改为对整图推理返回目标执行结果过滤</li>
+        <li><span class="req">需求 02 · 新增</span>各 ROI 过滤阶段新增合并占比与单区最大占比两种多区域判定方式</li>
+        <li><span class="req">需求 03 · 新增</span>各 ROI 过滤阶段新增覆盖比例阈值配置及保存校验</li>
+        <li><span class="req mod">需求 04 · 改动</span>坐标处理改为整图坐标体系，仅执行下发图与抓拍原图之间的尺寸换算</li>
+        <li><span class="req mod">需求 05 · 删除</span>删除分析分辨率下与 ROI 裁剪相关的异常提示</li>
+        <li><span class="req mod">需求 06 · 改动</span>成立条件继续按模型原始输出的完整表达式判断，并叠加 ROI 保留目标校验</li>
+        <li><span class="req mod">需求 07 · 改动</span>过滤服务异常按错误类型区分暂停、告警、重试与无效帧处理</li>
+        <li><span class="req mod">需求 08 · 改动</span>视频任务 ROI 绘制由仅矩形扩展为矩形与自定义凸多边形</li>
+        <li><span class="req">需求 09 · 新增</span>新增 ROI 闭合、面积、凸性、自相交及区域重叠合法性校验</li>
+        <li><span class="req mod">需求 12 · 改动</span>模型调用改为各阶段整图单次推理，ROI 数量不再改变模型调用次数</li>
+        <li><span class="req mod">需求 13 · 删除</span>下线单 ROI 图片裁剪及 bbox 偏移还原链路</li>
+        <li><span class="req mod">需求 14 · 删除</span>作废基于 roi_wkt_list 的多 ROI 模型接口与能力登记方案</li>
+        <li><span class="req">需求 15 · 新增</span>阶段解析到目标后接入 ROI 过滤服务并按配置判据执行目标过滤</li>
+        <li><span class="req">需求 16 · 新增</span>新增 ROI WKT、模型 bbox 与抓拍原图之间的统一坐标换算规则</li>
+        <li><span class="req mod">需求 17 · 改动</span>第三方结果仅输出过滤后保留目标并废弃原 ROI 裁剪标识</li>
+        <li><span class="req">需求 18 · 新增</span>新增过滤请求、ROI 快照、原始目标及保留/丢弃结果的内部留档</li>
+        <li><span class="req">需求 19 · 新增</span>后台统一配置 ROI 过滤服务地址、健康检查、版本与调用参数</li>
+      </ul>
+    </div>
+  </article>
 
   <article class="entry">
     <div class="meta">
