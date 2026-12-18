@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>版本记录 · 青岛地铁-大屏</title>
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--line:#e6e8ec;--text:#1c2128;--sub:#6b7280;--accent:#1677ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font:14px/1.6 "PingFang SC","Microsoft YaHei","Hiragino Sans GB",Arial,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 24px 72px}.back{display:inline-block;margin-bottom:24px;font-size:13px;color:var(--sub);text-decoration:none}.back:hover{color:var(--accent)}
+  header{margin-bottom:22px}h1{font-size:22px;font-weight:600;letter-spacing:-.2px}.desc{margin-top:6px;color:var(--sub);font-size:13px}
+  .entry{display:flex;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}.entry .meta{flex:0 0 104px;padding-right:16px;border-right:1px solid #f1f2f4}.entry .date{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.entry .type{margin-top:4px;font-size:12px;color:#9aa1ab}.entry .body{flex:1;min-width:0}
+  .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.file{font-size:14px;color:var(--text);text-decoration:none;border-bottom:1px solid #dbe4f5}.file:hover{color:var(--accent);border-color:var(--accent)}.badge{font-size:11px;color:var(--accent);background:#e8f1ff;border-radius:4px;padding:1px 6px;line-height:1.5}.ver{margin-left:auto;font-size:12px;color:#9aa1ab;font-variant-numeric:tabular-nums}
+  .changes{list-style:none;margin-top:10px}.changes li{padding:7px 0;font-size:13px;color:#4b5563;border-top:1px dashed var(--line)}.changes li:first-child{border-top:none;padding-top:2px}.req{display:inline-block;margin-right:8px;padding:0 6px;font-size:11px;border-radius:4px;vertical-align:1px;color:var(--accent);background:#e8f1ff}.req.mod{color:#ad6800;background:#fff4e0}.req.doc{color:#5b6472;background:#f0f2f5}.note{margin-top:16px;font-size:12px;color:#9aa1ab}
+  @media (max-width:560px){.wrap{padding:28px 16px 56px}.entry{flex-direction:column;gap:12px;padding:16px}.entry .meta{display:flex;align-items:baseline;gap:8px;padding:0 0 8px;border-right:none;border-bottom:1px solid #f1f2f4}.entry .type{margin-top:0}.ver{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../index.html">← 返回目录页</a>
+  <header>
+    <h1>青岛地铁-大屏</h1>
+    <p class="desc">原型与文档版本记录 · 共 2 个版本，新记录在最上方</p>
+  </header>
+
+  <article class="entry">
+    <div class="meta"><div class="date">2026-12-18</div><div class="type">原型</div></div>
+    <div class="body">
+      <div class="head"><a class="file" href="../原型/人工智能工厂总览大屏后台配置增量改造原型20261218.html">人工智能工厂总览大屏后台配置增量改造原型</a><span class="badge">最新</span><span class="ver">2026-12-18 版</span></div>
+      <ul class="changes">
+        <li><span class="req mod">后台配置 · 删除</span>下线旧信创异构算力与实时使用态势相关配置项</li>
+        <li><span class="req">后台配置 · 新增</span>新增核心能力与安全防护相关普通字符串配置项，并补充大屏位置映射</li>
+        <li><span class="req mod">后台配置 · 改动</span>安全防护卡片标题与副标题拆分为独立配置项，总览配置数量与读取方式同步调整</li>
+        <li><span class="req doc">原型 · 补充</span>提供改造前、变更对照、改造后及需求清单视图，支持按变更项查看说明</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="entry">
+    <div class="meta"><div class="date">2026-12-18</div><div class="type">原型</div></div>
+    <div class="body">
+      <div class="head"><a class="file" href="../原型/人工智能工厂总览大屏方案S1-B交互原型20261218.html">人工智能工厂总览大屏方案 S1-B 交互原型</a><span class="badge">最新</span><span class="ver">2026-12-18 版</span></div>
+      <ul class="changes">
+        <li><span class="req mod">大屏 · 改动</span>采用 S1-B 冰青三冠方案，重构四车间、两中心、一平台的层级布局与视觉关系</li>
+        <li><span class="req">大屏 · 新增</span>新增层级顶冠、两中心肩位引导、核心能力标签与安全防护板块等展示元素</li>
+        <li><span class="req mod">大屏 · 改动</span>统一场景中心与评测中心表达，调整车间与算力区域衔接及核心能力展示</li>
+        <li><span class="req doc">原型 · 补充</span>提供改造前、改造后、分屏与差异导览，并内置后台配置项变更清单</li>
+      </ul>
+    </div>
+  </article>
+
+  <p class="note">记录只追加、不改历史；同名文件按日期沉淀，最新版作为目录页入口，旧版原样保留可回溯。</p>
+</div>
+</body>
+</html>

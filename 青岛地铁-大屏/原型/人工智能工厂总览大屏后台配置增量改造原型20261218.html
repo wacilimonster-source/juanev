@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人工智能工厂总览大屏 · 后台配置增量改造原型</title>
+<style>
+  :root {
+    --brand:#0E5DD8; --brand-h:#0B4FC0; --brand-soft:#EAF2FE;
+    --ink:#1E293B; --ink-2:#475569; --ink-3:#94A3B8;
+    --bg:#F5F7FA; --surface:#FFF; --line:#E8ECF2; --border:#D5DCE6;
+    --annot:#E11D48; --add:#059669; --add-bg:#ECFDF5;
+    --mod:#E11D48; --mod-bg:#FFF1F2; --del:#64748B; --del-bg:#F8FAFC;
+    --bar:#0F172A; --radius:4px;
+    --font:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.6 var(--font)}
+  body{padding-bottom:76px}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none!important}
+
+  .app-top{height:56px;background:var(--brand);color:#fff;display:flex;align-items:center;padding:0 20px;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(15,23,42,.08)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+  .brand-mark{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:12px;font-weight:700}
+  .top-sub{margin-left:14px;padding-left:14px;border-left:1px solid rgba(255,255,255,.28);font-size:13px;color:rgba(255,255,255,.88)}
+  .top-right{margin-left:auto;font-size:13px;color:rgba(255,255,255,.9)}
+
+  .shell{display:block;min-height:calc(100vh - 56px)}
+  .content{flex:1;min-width:0;padding:14px 22px 28px}
+  .crumb{font-size:13px;color:var(--ink-3);margin-bottom:12px}.crumb b{color:var(--ink);font-weight:500}
+  .page-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);min-height:calc(100vh - 180px)}
+  .page-head{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--line);gap:16px}
+  .page-head h2{margin:0;font-size:18px;font-weight:600}.page-head .summary{font-size:12.5px;color:var(--ink-3)}
+  .page-body{padding:20px 24px 28px}
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .toolbar .spacer{flex:1}
+  .inp{height:32px;border:1px solid var(--border);border-radius:var(--radius);padding:0 10px;background:#fff;outline:none;font-size:13px}
+  .inp:focus{border-color:var(--brand)}
+  .btn{height:32px;padding:0 14px;border:1px solid var(--border);border-radius:var(--radius);background:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+  .btn:hover{border-color:#94A3B8}.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}.btn.primary:hover{background:var(--brand-h)}
+
+  .notice{padding:10px 12px;border:1px solid #C7DCFC;background:var(--brand-soft);color:#1E40AF;border-radius:var(--radius);font-size:12.5px;margin-bottom:16px}
+  .stat-row{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .stat{border:1px solid var(--line);border-radius:6px;padding:14px;background:#fff}.stat b{display:block;font-size:24px;line-height:1.15;margin-bottom:3px}.stat span{font-size:12px;color:var(--ink-3)}
+  .stat.add b{color:var(--add)}.stat.del b{color:#BE123C}.stat.mod b{color:var(--brand)}
+
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:24px 0 12px}.sec-title:first-of-type{margin-top:0}.sec-title:before{content:"";width:3px;height:14px;background:var(--brand);border-radius:1px}
+  .data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th{background:#F8FAFC;color:var(--ink-2);font-weight:600;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.data-table td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}.data-table tbody tr:hover td{background:#FAFBFD}
+  .data-table input{width:100%;height:30px;border:1px solid var(--border);border-radius:3px;padding:0 9px;background:#fff}
+  .data-table input:focus{border-color:var(--brand);outline:0}
+  .col-id{width:72px}.col-action{width:76px}.col-name{width:270px}.col-value{width:330px}.col-note{min-width:260px}
+  .type-pill{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:3px;white-space:nowrap}.type-pill.add{background:#ECFDF5;color:#047857}.type-pill.del{background:#F1F5F9;color:#475569}.type-pill.mod{background:#FFF1F2;color:#BE123C}
+  tr[data-diff="add"] td{background:var(--add-bg)}
+  tr[data-diff="del"] td{background:var(--del-bg);color:var(--ink-3)}
+  tr[data-diff="del"] .old-value,tr[data-diff="del"] .old-name{text-decoration:line-through}
+  .annot-host{position:relative}.annot-host:after{content:"";position:absolute;inset:-3px;border:2px solid var(--annot);border-radius:4px;pointer-events:none;z-index:2}.annot-badge{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:var(--annot);color:#fff;font-size:10.5px;font-weight:700;z-index:3;display:grid;place-items:center;box-shadow:0 2px 6px rgba(225,29,72,.35)}
+  .rule-box{margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--brand);background:#F8FAFC;border-radius:var(--radius);font-size:13px;color:var(--ink-2)}.rule-box b{color:var(--ink)}
+  .rule-box ul{margin:6px 0 0;padding-left:18px}
+
+  body.mode-clean .annot-host:after,body.mode-clean .annot-badge,body.mode-clean .review-only{display:none!important}
+  body.mode-clean tr[data-diff="add"] td,body.mode-clean tr[data-diff="del"] td{background:#fff}
+  body.mode-clean tr[data-diff="del"]{display:none}
+
+  dialog.drawer{margin:0 0 0 auto;width:440px;max-width:94vw;height:100vh;max-height:100vh;border:0;padding:0;background:#fff;color:var(--ink);box-shadow:-16px 0 44px rgba(15,23,42,.18)}
+  dialog.drawer:not([open]){display:none}dialog.drawer::backdrop{background:rgba(15,23,42,.28)}
+  .drawer-head{background:linear-gradient(125deg,#0B3A82,var(--brand));color:#fff;padding:18px 20px;display:flex;align-items:flex-start;gap:12px}.drawer-num{width:32px;height:32px;border-radius:50%;background:var(--annot);display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}.drawer-head h3{margin:0;font-size:16px;line-height:1.4}.drawer-kicker{font-size:11.5px;opacity:.8}.drawer-close{margin-left:auto;border:0;width:28px;height:28px;border-radius:4px;background:rgba(255,255,255,.16);color:#fff;font-size:18px}
+  .drawer-body{padding:18px 20px 26px;max-height:calc(100vh - 126px);overflow:auto}.meta-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.meta-pill{font-size:12px;padding:3px 9px;border-radius:4px;background:#F1F5F9;color:var(--ink-2)}
+  .ba{display:grid;gap:10px}.ba-box{padding:10px 12px;border-radius:4px;font-size:13.5px}.ba-box.old{background:#F8FAFC;border:1px solid #E2E8F0;color:var(--ink-2)}.ba-box.new{background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46}.ba-box.mod{background:#FFF1F2;border:1px solid #FECDD3;color:#881337}.ba-lab{display:block;font-size:11px;font-weight:600;margin-bottom:4px}.drawer-sec{margin-top:16px}.drawer-sec h4{margin:0 0 8px;font-size:13px}.drawer-sec ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:13px;line-height:1.75}
+
+  .docpage{background:#fff;min-height:100vh;padding:48px clamp(20px,5vw,72px) 96px}.doc-inner{max-width:1080px;margin:0 auto}.dp-kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);font-weight:600;margin-bottom:8px}.docpage h1{margin:0 0 12px;font-size:32px;line-height:1.25;color:#0F172A}.dp-sub{margin:0;max-width:76ch;font-size:15px;line-height:1.75;color:var(--ink-2)}.dp-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px;padding-bottom:20px;border-bottom:2px solid #0F172A;font-size:13px;color:var(--ink-2)}.dp-meta b{color:#0F172A}.baseline{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;padding:22px 0;border-bottom:1px solid var(--line)}.baseline-item{border-left:2px solid var(--brand);padding-left:12px}.baseline-label{display:block;font-size:12px;color:var(--ink-3)}.baseline-value{display:block;font-size:14px;font-weight:600}.nongoals{margin-top:20px;padding:14px 18px;background:#F8FAFC;border:1px solid var(--line);border-left:3px solid #64748B}.nongoals b{display:block;margin-bottom:6px}.nongoals ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:13px}.spec-table{width:100%;border-collapse:collapse;margin-top:22px;font-size:13.5px}.spec-table th{text-align:left;padding:12px 12px 10px 0;border-bottom:1px solid var(--border);font-size:12px;color:var(--ink-2)}.spec-table td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}.group-hd th{padding:22px 0 8px;font-size:14px;color:#0F172A;border-bottom:1px solid #0F172A}.spec-row{cursor:pointer}.spec-row:hover td{background:#F8FAFC}.no-btn{width:24px;height:24px;border-radius:50%;border:0;background:var(--annot);color:#fff;font-size:10.5px;font-weight:700}.ba-inline{display:flex;gap:8px;align-items:baseline;margin:2px 0}.tag{flex:none;font-size:11px;padding:0 5px;background:#F1F5F9;color:var(--ink-2);border-radius:2px}.tag.after{background:#FFF1F2;color:#BE123C}.txt-old{color:var(--ink-3)}.txt-new{font-weight:500}.rule-hint{margin-top:4px;font-size:12px;color:var(--ink-3)}
+
+  .proto-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:60;background:var(--bar);color:#fff;border-radius:999px;padding:6px 10px;display:flex;align-items:center;gap:4px;box-shadow:0 12px 32px rgba(15,23,42,.34);font-size:12.5px;white-space:nowrap}.proto-label,.proto-hint{color:#94A3B8;padding:0 8px;font-size:11.5px}.proto-btn{border:0;background:transparent;color:#CBD5E1;height:28px;padding:0 11px;border-radius:999px}.proto-btn:hover{background:rgba(255,255,255,.1);color:#fff}.proto-btn.active{background:var(--brand);color:#fff}.proto-btn.mode-on{background:rgba(225,29,72,.9);color:#fff}.sep{width:1px;height:16px;background:rgba(255,255,255,.16);margin:0 4px}
+  .toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#0F172A;color:#fff;padding:8px 16px;border-radius:6px;z-index:120;box-shadow:0 8px 24px rgba(15,23,42,.25)}
+  /* Reuse the existing backend prototype's dark navigation and configuration list */
+  .prototype-frame{background:#fff;border:1px solid #DCE3EC;border-radius:7px;overflow:hidden;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .prototype-frame-title{background:#F1F5F9;padding:10px 16px;font-size:13px;font-weight:600;border-bottom:1px solid #DCE3EC}
+  .prototype-tabs{display:flex;gap:6px;align-items:center;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}
+  .prototype-tabs .tab-hint{margin-left:auto;color:var(--ink-3);font-size:12px}
+  .prototype-tab{height:30px;padding:0 13px;border:1px solid var(--border);border-radius:4px;background:#fff;color:var(--ink-2);font-size:12px}
+  .prototype-tab:hover{border-color:var(--brand);color:var(--brand)}.prototype-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .admin-layout{display:flex;min-height:620px}.admin-left-nav{width:200px;flex:0 0 200px;background:#001529;padding:12px 0;color:rgba(255,255,255,.76)}
+  .admin-nav-item{padding:10px 20px;font-size:13px}.admin-nav-item.active{background:#2463EB;color:#fff}.admin-nav-sub{padding:8px 16px 8px 42px;font-size:12px;color:rgba(255,255,255,.72)}.admin-nav-sub.active{background:rgba(255,255,255,.08);border-left:3px solid #2463EB;color:#fff}
+  .admin-content{flex:1;min-width:0;padding:20px;background:#F0F2F5;overflow:hidden}.admin-page-title{font-size:16px;font-weight:600;margin-bottom:14px}
+  .admin-toolbar{background:#fff;padding:13px 15px;border-radius:6px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.admin-toolbar label{font-size:12px;color:var(--ink-2)}.admin-toolbar input{height:30px;padding:4px 9px;border:1px solid #D9D9D9;border-radius:4px;font-size:12px;width:200px}.admin-toolbar .btn{height:30px;font-size:12px;padding:0 13px}.admin-toolbar .spacer{flex:1}
+  .diff-legend{display:flex;gap:14px;align-items:center;margin:0 0 12px;padding:9px 12px;background:#fff;border:1px solid #E6EAF0;border-radius:5px;font-size:12px;color:var(--ink-2)}.legend-item{display:inline-flex;align-items:center;gap:6px}.legend-dot{width:10px;height:10px;border-radius:2px}.legend-dot.green{background:#059669}.legend-dot.red{background:#E11D48}.legend-dot.gray{background:#94A3B8}
+  .admin-table-wrap{background:#fff;border-radius:6px;padding:14px;overflow:auto;max-height:485px}.admin-table{width:100%;border-collapse:collapse;font-size:12px;min-width:760px}.admin-table th{background:#FAFAFA;color:#334155;font-weight:600;border:1px solid #E7EAF0;padding:10px 11px;text-align:left;position:sticky;top:0;z-index:1}.admin-table td{border:1px solid #ECEFF3;padding:9px 11px;vertical-align:middle}.admin-table tbody tr:nth-child(even) td{background:#FAFAFA}.admin-table tbody tr:hover td{background:#F0F7FF}
+  .admin-table tr.row-add td{background:#ECFDF5!important}.admin-table tr.row-del td{background:#FFF1F2!important;color:#9F1239}.admin-table tr.row-del td:nth-child(2),.admin-table tr.row-del .del-value{text-decoration:line-through;color:#BE123C}.admin-table tr.row-keep td{background:#EFF6FF!important}
+  .row-status{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;line-height:17px;margin-left:6px;font-weight:600;white-space:nowrap}.row-status.add{background:#D1FAE5;color:#047857}.row-status.del{background:#FFE4E6;color:#BE123C}.row-status.keep{background:#DBEAFE;color:#1D4ED8}
+  .type-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;line-height:1.4;background:#E6F7FF;color:#1890FF;border:1px solid #91D5FF}.admin-op-link{color:#1677FF;cursor:pointer;margin-right:9px;white-space:nowrap}.admin-op-link:hover{text-decoration:underline}
+  .pagination{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--ink-2)}.page-btn{min-width:28px;height:27px;border:1px solid #D9D9D9;border-radius:4px;background:#fff;font-size:12px}.page-btn.active{background:#2563EB;border-color:#2563EB;color:#fff}.page-btn:disabled{opacity:.45;cursor:default}
+  .prototype-caption{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 15px;background:#fff;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}.caption-em{font-weight:600;color:#BE123C}.mode-after .caption-em{color:#047857}
+  .table-empty{padding:28px;text-align:center;color:var(--ink-3)}
+  .removed-config-panel{display:grid;grid-template-columns:minmax(220px,.8fr) 2fr;gap:18px;margin-top:18px;padding:16px 18px;background:#fff;border:1px solid #FECACA;border-left:4px solid #DC2626;border-radius:6px}.removed-config-panel h2{margin:0 0 4px;font-size:15px;color:#991B1B}.removed-config-panel p{margin:0;color:var(--ink-3);font-size:12px}.removed-config-list{display:grid;grid-template-columns:repeat(3,minmax(160px,1fr));gap:8px}.removed-config-item{padding:8px 10px;border:1px solid #FECACA;background:#FFF7F7;border-radius:4px;font-size:12px;color:#7F1D1D}.removed-config-item b{display:block;margin-bottom:2px}.change-note{margin-top:12px;padding:12px 14px;background:#FFF7ED;border:1px solid #FED7AA;border-left:4px solid #EA580C;border-radius:5px;font-size:12px;color:#7C2D12;line-height:1.6}.change-note b{color:#9A3412}
+  .screen-map-page{min-height:100vh;background:#F5F7FA;padding:26px 22px 96px}.screen-map-inner{max-width:1680px;margin:0 auto}.screen-map-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}.screen-map-head h1{margin:0;font-size:22px;color:#0F172A}.screen-map-head p{margin:4px 0 0;color:var(--ink-2);font-size:13px}.screen-map-head .btn{margin-left:auto;flex:none}
+  .screen-map-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;background:#fff;border:1px solid var(--line);border-radius:6px;color:var(--ink-2);font-size:12px}.legend-id{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;border-radius:50%;background:#E11D48;color:#fff;font-size:10px;font-weight:800}.screen-map-board{position:relative;width:100%;margin:14px auto 0;background:#020518;border:1px solid #CBD5E1;border-radius:6px;overflow:hidden;line-height:0;box-shadow:0 8px 24px rgba(15,23,42,.12)}.screen-map-board img{display:block;width:100%;height:auto}.screen-id{position:absolute;z-index:4;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:27px;height:27px;padding:0;border:2px solid #fff;border-radius:50%;background:#E11D48;color:#fff;font:800 10px/1 var(--font);box-shadow:0 2px 8px rgba(15,23,42,.65);cursor:pointer;transition:transform .12s,box-shadow .12s}.screen-id:hover,.screen-id:focus-visible{transform:translate(-50%,-50%) scale(1.22);box-shadow:0 0 0 4px rgba(225,29,72,.28),0 3px 12px rgba(15,23,42,.7);z-index:8}.screen-id.added{background:#C81E3A}.screen-id.removed{width:auto;min-width:42px;padding:0 6px;border-radius:999px;background:#991B1B;font-size:10px}.screen-map-foot{display:flex;justify-content:space-between;gap:14px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-top:0;border-radius:0 0 6px 6px;color:var(--ink-2);font-size:12px;line-height:1.55}.screen-map-foot strong{color:#0F172A}.screen-map-detail{border-left:3px solid var(--annot);padding-left:12px}
+  @media(max-width:980px){.stat-row{grid-template-columns:repeat(2,1fr)}.content{padding:12px}.page-body{padding:16px}.admin-layout{flex-direction:column}.admin-left-nav{width:auto;flex-basis:auto;display:flex;overflow:auto}.admin-nav-item,.admin-nav-sub{white-space:nowrap;padding:9px 12px}.proto-bar{max-width:calc(100vw - 20px);overflow-x:auto}.removed-config-panel{grid-template-columns:1fr}.removed-config-list{grid-template-columns:repeat(2,minmax(140px,1fr))}.screen-map-page{padding:16px 10px 92px}.screen-map-head{align-items:flex-start}.screen-map-head .btn{font-size:12px;padding:0 8px}.screen-map-foot{flex-direction:column}.screen-map-retained{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div id="appShell">
+  <header class="app-top">
+    <div class="brand"><span class="brand-mark">AI</span><span>人工智能工厂大屏后台管理</span></div>
+    <span class="top-sub">后台管理原型</span>
+    <span class="top-right">admin</span>
+  </header>
+  <div class="shell">
+    <main class="content">
+      <div class="crumb">人工智能工厂后台管理 / <b>后台管理原型</b></div>
+      <section class="page-card">
+        <div class="page-head">
+          <div><h2>4.1 总览大屏配置</h2><div class="summary">基于现有后台列表页原型，仅展示本次配置项变更对界面的影响。</div></div>
+          <button class="btn" id="btnSpec">打开需求清单</button>
+        </div>
+        <div class="page-body">
+          <div class="notice"><b>原型说明：</b>页面结构沿用现有 PRD 的“总览大屏配置”后台列表原型。切换「改造前 / 变更对照 / 改造后」可直接对比删除、新增项；绿色为新增，红色删除线为下线，浅蓝为保留。</div>
+          <div class="prototype-frame" id="prototypeFrame">
+            <div class="prototype-frame-title">总览大屏配置页（复用现有后台页面结构）</div>
+            <div class="prototype-tabs" aria-label="原型对照视图">
+              <button class="prototype-tab" data-mode="before">改造前</button><button class="prototype-tab active" data-mode="diff">变更对照</button><button class="prototype-tab" data-mode="after">改造后</button>
+              <span class="tab-hint" id="modeHint">重点显示本次删除 6 项 / 新增 14 项</span>
+            </div>
+            <div class="admin-layout">
+              <aside class="admin-left-nav">
+                <div class="admin-nav-item">用户管理</div><div class="admin-nav-item">角色管理</div><div class="admin-nav-item">日志管理</div><div class="admin-nav-item">监控管理</div><div class="admin-nav-item">模型市场管理</div><div class="admin-nav-item active">📊 大屏管理</div>
+                <div class="admin-nav-sub active">▸ 总览大屏配置</div><div class="admin-nav-sub">▸ 数据车间配置</div><div class="admin-nav-sub">▸ 模型车间配置</div><div class="admin-nav-sub">▸ 智能体车间配置</div><div class="admin-nav-sub">▸ 场景中心大屏配置</div>
+              </aside>
+              <div class="admin-content">
+                <div class="admin-page-title">总览大屏配置</div>
+                <div class="admin-toolbar"><label for="configSearch">配置名称</label><input id="configSearch" type="text" placeholder="请输入配置名称"><button class="btn primary" id="searchBtn">查询</button><button class="btn" id="resetBtn">重置</button><span class="spacer"></span><button class="btn" id="showScreenMap">大屏配置标注</button><button class="btn" id="showSpec">变更需求说明</button></div>
+                <div class="diff-legend" id="diffLegend"><span class="legend-item"><i class="legend-dot red"></i>删除 / 下线（6）</span><span class="legend-item"><i class="legend-dot green"></i>新增（14）</span><span class="legend-item"><i class="legend-dot gray"></i>保持（ID 1～21，含 ID 21）</span><span style="margin-left:auto">新增普通字符串项，不改现有录入方式</span></div>
+                <div class="admin-table-wrap">
+                  <table class="admin-table"><thead><tr><th style="width:62px">ID</th><th style="min-width:270px">配置项名称</th><th style="width:90px">类型</th><th style="min-width:260px">配置值</th><th style="width:120px">操作</th></tr></thead><tbody id="configRows"></tbody></table>
+                  <div class="pagination" id="pagination"></div>
+                </div>
+              </div>
+            </div>
+            <div class="prototype-caption" id="prototypeCaption"></div>
+          </div>
+          <div class="rule-box annot-host" data-note="R21"><b>本次变更小结</b><ul><li>原有 ID 1～21 保持不变，ID 21「总览概括」也保留。</li><li>下线旧 6 项，新增 ID 22～35 共 14 项，总览配置最终为 35 项。</li><li>安全防护每张卡片标题、副标题分别作为两个独立普通配置项。</li></ul></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<section class="docpage" id="specPage" hidden><div class="doc-inner" id="specRoot"></div></section>
+<section class="screen-map-page" id="screenMapPage" hidden>
+  <div class="screen-map-inner">
+    <div class="screen-map-head">
+      <div><h1>本次变更 ID 标注 · S1-B 冰青</h1><p>仅标出本次新增与下线位置；点击新增项 ID 查看配置值和对应的大屏文字。</p></div>
+      <button class="btn" id="backToConfig">返回后台配置原型</button>
+    </div>
+    <div class="screen-map-legend">
+      <span class="legend-id">ID</span><span>红色编号：本次新增配置 ID 22～35（点击查看映射）</span>
+      <span class="legend-id" style="width:auto;padding:0 7px;border-radius:999px;background:#991B1B">删×6</span><span>标记改版前被替换区域；具体下线项列于图下</span>
+      <span style="margin-left:auto;color:#64748B">未变更配置不标记</span>
+    </div>
+    <div class="screen-map-board" id="screenMapBoard">
+      <img src="ai-factory-screen-s1b-冰青.png" alt="S1-B 冰青总览大屏底图">
+    </div>
+    <div class="screen-map-foot">
+      <span><strong>标注范围：</strong>只标本次新增 ID 22～35；红色编号仅用于评审定位，不属于大屏展示文案。</span>
+      <span><strong>删除项：</strong>红色“删×6”标注改版前右下角被替换的区域。</span>
+    </div>
+    <section class="removed-config-panel">
+      <div><h2>改版前下线的 6 项（当前冰青画面不再显示）</h2><p>原配置 ID 未在现有 PRD 标出；改版前均位于右下角，被当前「安全防护」板块替换。</p></div>
+      <div class="removed-config-list" id="removedConfigList"></div>
+    </section>
+    <div class="change-note"><b>关联修改：</b>后台总览配置从原 31 项调整为 35 项；4 张安全防护卡片的标题、副标题拆成 ID 28～35 共 8 个独立字符串配置项。</div>
+  </div>
+</section>
+<dialog class="drawer" id="drawer"></dialog>
+
+<div class="proto-bar">
+  <span class="proto-label">原型</span>
+  <button class="proto-btn active" data-view="prototype">后台变更原型</button>
+  <button class="proto-btn" data-view="screenMap">大屏配置标注</button>
+  <button class="proto-btn" data-view="spec">需求清单 <span id="count"></span></button>
+  <span class="sep"></span>
+  <button class="proto-btn mode-on" id="modeToggle">评审态</button>
+  <span class="proto-hint">大屏页点红色 ID 查看对应配置</span>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script type="application/json" id="proto-spec">
+{
+  "meta": {
+    "kicker": "需求清单 · 总览大屏后台配置增量改造",
+    "title": "人工智能工厂总览大屏 · 后台配置增量改造",
+    "summary": "对应 S1-B 总览大屏改造，仅描述本次后台有变化部分。实施原则是尽量不改后台现有功能：删除旧 6 项，新增 14 个普通字符串配置项，安全防护标题与副标题分别作为独立配置项。",
+    "version": "v1.0",
+    "updated": "2026-12-18",
+    "baseline": [
+      {"label":"改造范围","value":"仅总览大屏后台配置"},
+      {"label":"新增方式","value":"普通字符串配置项 × 14"},
+      {"label":"删除项","value":"旧配置项 × 6"},
+      {"label":"调整后总数","value":"总览 35 项"}
+    ],
+    "nonGoals": [
+      "不调整原有配置编辑、保存、搜索、分页、历史记录等通用后台功能。",
+      "不将安全防护标题和副标题合并为复合字符串，不新增特殊输入组件。",
+      "ID 21「总览概括」保持不变；S1-B 阶梯错层、顶冠、肩位引导等纯视觉改造不新增后台配置。"
+    ]
+  },
+  "groups": ["删除配置项","新增核心能力","新增安全防护配置","关联修改"],
+  "notes": [
+    {"id":"R01","no":"01","group":"删除配置项","type":"删除","title":"下线信创异构算力-昆仑芯","loc":"总览配置列表","before":"信创异构算力-昆仑芯：24张","after":"从当前总览配置列表下线，不再参与大屏展示。"},
+    {"id":"R02","no":"02","group":"删除配置项","type":"删除","title":"下线信创异构算力-华为","loc":"总览配置列表","before":"信创异构算力-华为：64张","after":"从当前总览配置列表下线，不再参与大屏展示。"},
+    {"id":"R03","no":"03","group":"删除配置项","type":"删除","title":"下线信创异构算力-其他","loc":"总览配置列表","before":"信创异构算力-其他：0张","after":"从当前总览配置列表下线，不再参与大屏展示。"},
+    {"id":"R04","no":"04","group":"删除配置项","type":"删除","title":"下线实时使用态势-GPU","loc":"总览配置列表","before":"GPU：78%","after":"从当前总览配置列表下线，不再参与大屏展示。"},
+    {"id":"R05","no":"05","group":"删除配置项","type":"删除","title":"下线实时使用态势-CPU","loc":"总览配置列表","before":"CPU：65%","after":"从当前总览配置列表下线，不再参与大屏展示。"},
+    {"id":"R06","no":"06","group":"删除配置项","type":"删除","title":"下线实时使用态势-内存","loc":"总览配置列表","before":"内存：72%","after":"从当前总览配置列表下线，不再参与大屏展示。"},
+
+    {"id":"R07","no":"07","group":"新增核心能力","type":"新增","title":"新增 ID 22 核心能力01-算力资源","loc":"总览配置列表","after":"普通字符串配置项，默认值：算力纳管调度。"},
+    {"id":"R08","no":"08","group":"新增核心能力","type":"新增","title":"新增 ID 23 核心能力02-数据车间","loc":"总览配置列表","after":"普通字符串配置项，默认值：数据治理加工。"},
+    {"id":"R09","no":"09","group":"新增核心能力","type":"新增","title":"新增 ID 24 核心能力03-模型车间","loc":"总览配置列表","after":"普通字符串配置项，默认值：模型微调研发。"},
+    {"id":"R10","no":"10","group":"新增核心能力","type":"新增","title":"新增 ID 25 核心能力04-智能体车间（主）","loc":"总览配置列表","after":"普通字符串配置项，默认值：智能体“拖拉拽”式快速开发。"},
+    {"id":"R11","no":"11","group":"新增核心能力","type":"新增","title":"新增 ID 26 核心能力05-智能体车间（副）","loc":"总览配置列表","after":"普通字符串配置项，默认值：知识库搭建。"},
+    {"id":"R12","no":"12","group":"新增核心能力","type":"新增","title":"新增 ID 27 核心能力06-安全防护","loc":"总览配置列表","after":"普通字符串配置项，默认值：人工智能应用的安全防护。"},
+
+    {"id":"R13","no":"13","group":"新增安全防护配置","type":"新增","title":"新增 ID 28 安全防护-能力1-标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：数据安全防护。"},
+    {"id":"R14","no":"14","group":"新增安全防护配置","type":"新增","title":"新增 ID 29 安全防护-能力1-副标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：敏感脱敏 · 隐私保护。"},
+    {"id":"R15","no":"15","group":"新增安全防护配置","type":"新增","title":"新增 ID 30 安全防护-能力2-标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：模型安全加固。"},
+    {"id":"R16","no":"16","group":"新增安全防护配置","type":"新增","title":"新增 ID 31 安全防护-能力2-副标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：防提示注入 · 对抗防御。"},
+    {"id":"R17","no":"17","group":"新增安全防护配置","type":"新增","title":"新增 ID 32 安全防护-能力3-标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：智能体权限管控。"},
+    {"id":"R18","no":"18","group":"新增安全防护配置","type":"新增","title":"新增 ID 33 安全防护-能力3-副标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：分级授权 · 越权拦截。"},
+    {"id":"R19","no":"19","group":"新增安全防护配置","type":"新增","title":"新增 ID 34 安全防护-能力4-标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：生产边界隔离。"},
+    {"id":"R20","no":"20","group":"新增安全防护配置","type":"新增","title":"新增 ID 35 安全防护-能力4-副标题","loc":"总览配置列表","after":"普通字符串配置项，默认值：核心网隔离 · 安全接入。"},
+
+    {"id":"R21","no":"21","group":"关联修改","type":"修改","title":"总览配置项数量与编号调整","loc":"总览配置页 / 初始化数据","before":"原 S1-B 方案按安全卡片复合字符串设计，总览为 31 项。","after":"安全卡片标题、副标题拆成 8 个普通配置项，新增 ID 22～35 共 14 项；删除旧 6 项后，总览配置总数调整为 35 项。","rules":["ID 1～21 保持原编号与含义，ID 21 总览概括继续保留。","后台继续复用现有普通字符串配置录入方式。"]},
+    {"id":"R22","no":"22","group":"关联修改","type":"修改","title":"前后端按独立配置 ID 读取安全防护标题与副标题","loc":"总览配置接口 / 大屏读取逻辑","before":"原方案拟使用单配置值“标题|副标题”解析。","after":"取消复合字符串。卡片1使用 ID 28+29，卡片2使用 ID 30+31，卡片3使用 ID 32+33，卡片4使用 ID 34+35。","rules":["不新增特殊接口结构。","配置接口按现有配置项模型返回普通字符串即可。"]}
+  ]
+}
+</script>
+
+<script>
+(() => {
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+  const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const SPEC=JSON.parse($('#proto-spec').textContent); const MAP=Object.fromEntries(SPEC.notes.map(n=>[n.id,n]));
+  const drawer=$('#drawer'); let toastTimer=null;
+  const toast=msg=>{const el=$('#toast');el.textContent=msg;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,1800)};
+
+  const SCREEN_TEXT={
+    1:'顶部状态盘：「运行中」；标签「运行状态」',
+    2:'场景中心 → 场景需求卡：「提炼轨交场景需求 1722个」',
+    3:'场景中心 → 需求输入：「410个」；标签「基础需求池」',
+    4:'场景中心 → 场景设计：「梳理时效 2天」',
+    5:'场景中心 → 梳理时效旁同比标识：「+60%」',
+    6:'场景中心 → 产出价值：「200+」；价值挖掘点（个）',
+    7:'场景中心 → 环形占比图：「90%」；标签「场景占比」',
+    8:'数据车间顶部指标卡：「高质量数据（套）018」',
+    9:'模型车间顶部指标卡：「场景模型（个）008」',
+    10:'智能体与具身智能车间顶部指标卡：「产出智能体（个）080」',
+    11:'评测中心 → 大模型底座：「1220亿」；标签「参数量」',
+    12:'评测中心 → 大模型底座六边形指标：「3个」；标签「大模型底座」',
+    13:'评测中心 → 大模型底座：「116189条」；标签「累计训练数据」',
+    14:'评测中心 → 场景大模型：「3个」',
+    15:'评测中心 → 智能体覆盖：「80个」；标签「智能体（上线）」',
+    16:'评测中心 → 智能体覆盖：「594161次」；标签「使用人次」',
+    17:'评测中心 → 智能体覆盖分类占比图：运维 35/43.75%、运行 25/31.25%、企管 10/12.50%、建造 10/12.50%（JSON）',
+    18:'底部算力资源 → 核心数据概览：「42.5PFLOPS」；标签「总算力（单卡算力×可用卡数）」',
+    19:'底部算力资源 → 核心数据概览：「88卡」；标签「总卡数」',
+    20:'底部算力资源 → 核心数据概览：「80%」；标签「综合利用率」',
+    21:'后台项保留；本次 S1-B 效果图中未单独显示该配置值，前端暂不改动。',
+    22:'底部「核心数据概览」标题右侧：固定标识「核心能力 01」+ 配置值「算力纳管调度」',
+    23:'数据车间标题下方绿色胶囊：固定标识「核心能力 02」+ 配置值「数据治理加工」',
+    24:'模型车间标题下方绿色胶囊：固定标识「核心能力 03」+ 配置值「模型微调研发」',
+    25:'智能体与具身智能车间标题下方第一枚绿色胶囊：固定标识「核心能力 04」+ 配置值「智能体“拖拉拽”式快速开发」',
+    26:'智能体与具身智能车间标题下方第二枚绿色胶囊：固定标识「核心能力 05」+ 配置值「知识库搭建」',
+    27:'底部安全防护标题区：「安全保障体系」旁固定标识「核心能力 06」+ 配置值「人工智能应用的安全防护」',
+    28:'底部安全防护第 1 张卡片标题：「数据安全防护」',
+    29:'底部安全防护第 1 张卡片副标题：「敏感脱敏 · 隐私保护」',
+    30:'底部安全防护第 2 张卡片标题：「模型安全加固」',
+    31:'底部安全防护第 2 张卡片副标题：「防提示注入 · 对抗防御」',
+    32:'底部安全防护第 3 张卡片标题：「智能体权限管控」',
+    33:'底部安全防护第 3 张卡片副标题：「分级授权 · 越权拦截」',
+    34:'底部安全防护第 4 张卡片标题：「生产边界隔离」',
+    35:'底部安全防护第 4 张卡片副标题：「核心网隔离 · 安全接入」'
+  };
+  const KEEP_ROWS=[
+    [1,'运行状态','运行中'],[2,'提炼场景需求数','1722'],[3,'需求输入数','410'],[4,'梳理时效天数','2'],[5,'梳理时效同比','+60%'],
+    [6,'产出价值数','200'],[7,'场景占比','90'],[8,'高质量数据量','18'],[9,'场景模型数','8'],[10,'产出智能体数','80'],
+    [11,'大模型底座参数量','1220亿'],[12,'基础模型数','3'],[13,'训练数据量','116189条'],[14,'场景大模型数','3'],[15,'智能体覆盖数','80'],
+    [16,'智能体调用次数','594161'],[17,'智能体覆盖分类占比数据','JSON数组'],[18,'总算力','42.5PFLOPS'],[19,'总卡数','88卡'],[20,'综合利用率','80%'],[21,'总览概括','总览概括']
+  ].map(([id,name,value])=>({id,name,value,screenText:SCREEN_TEXT[id],type:id===17?'JSON':'字符串',kind:'keep',note:id===21?'R21':null}));
+  const DELETE_ROWS=[
+    ['信创异构算力-昆仑芯','24张','改造前右下角「信创异构算力」模块 → 昆仑芯：24张','R01'],
+    ['信创异构算力-华为','64张','改造前右下角「信创异构算力」模块 → 华为：64张','R02'],
+    ['信创异构算力-其他','0张','改造前右下角「信创异构算力」模块 → 其他：0张','R03'],
+    ['实时使用态势-GPU','78%','改造前右下角「实时使用态势」模块 → GPU：78%','R04'],
+    ['实时使用态势-CPU','65%','改造前右下角「实时使用态势」模块 → CPU：65%','R05'],
+    ['实时使用态势-内存','72%','改造前右下角「实时使用态势」模块 → 内存：72%','R06']
+  ].map(([name,value,screenText,note])=>({id:'—',name,value,screenText,kind:'del',note}));
+  const ADD_ROWS=[
+    [22,'核心能力01-算力资源','算力纳管调度','R07'],[23,'核心能力02-数据车间','数据治理加工','R08'],[24,'核心能力03-模型车间','模型微调研发','R09'],
+    [25,'核心能力04-智能体车间(主)','智能体“拖拉拽”式快速开发','R10'],[26,'核心能力05-智能体车间(副)','知识库搭建','R11'],[27,'核心能力06-安全防护','人工智能应用的安全防护','R12'],
+    [28,'安全防护-能力1-标题','数据安全防护','R13'],[29,'安全防护-能力1-副标题','敏感脱敏 · 隐私保护','R14'],
+    [30,'安全防护-能力2-标题','模型安全加固','R15'],[31,'安全防护-能力2-副标题','防提示注入 · 对抗防御','R16'],
+    [32,'安全防护-能力3-标题','智能体权限管控','R17'],[33,'安全防护-能力3-副标题','分级授权 · 越权拦截','R18'],
+    [34,'安全防护-能力4-标题','生产边界隔离','R19'],[35,'安全防护-能力4-副标题','核心网隔离 · 安全接入','R20']
+  ].map(([id,name,value,note])=>({id,name,value,screenText:SCREEN_TEXT[id],kind:'add',note}));
+  const SCREEN_COORDS={
+    22:[20.2,86.5],23:[25.0,23.8],24:[44.6,23.8],25:[69.0,23.8],26:[65.2,27.2],27:[59.2,87.2],
+    28:[55.8,92.1],29:[55.8,95.0],30:[65.8,92.1],31:[65.8,95.0],32:[75.5,92.1],33:[75.5,95.0],34:[85.7,92.1],35:[85.7,95.0]
+  };
+  let configMode='diff',pageNo=1,query='';
+
+  function getVisibleRows(){
+    let rows=configMode==='before'?[...KEEP_ROWS,...DELETE_ROWS]:configMode==='after'?[...KEEP_ROWS,...ADD_ROWS]:[...DELETE_ROWS,...ADD_ROWS];
+    if(query) rows=rows.filter(r=>(r.name+' '+r.value+' '+r.id).toLowerCase().includes(query));
+    return rows;
+  }
+  function renderConfigTable(){
+    const rows=getVisibleRows(),pageSize=10,pages=Math.max(1,Math.ceil(rows.length/pageSize));
+    pageNo=Math.min(pageNo,pages);const shown=rows.slice((pageNo-1)*pageSize,pageNo*pageSize);
+    const body=$('#configRows');
+    body.innerHTML=shown.length?shown.map(r=>{
+      const status=configMode==='diff'?(r.kind==='del'?'<span class="row-status del">删除</span>':'<span class="row-status add">新增</span>'):r.kind==='add'?'<span class="row-status add">新增</span>':r.kind==='del'?'<span class="row-status del">待下线</span>':r.id===21?'<span class="row-status keep">保留</span>':'';
+      const rowClass=r.kind==='del'&&configMode!=='before'?'row-del':r.kind==='add'?'row-add':(r.id===21&&configMode==='diff'?'row-keep':'');
+      const valClass=r.kind==='del'&&configMode!=='before'?'del-value':'';
+      const actions=r.kind==='del'&&configMode!=='before'?'<span class="admin-op-link" style="color:#BE123C">下线</span>':'<span class="admin-op-link" data-action="edit">编辑</span><span class="admin-op-link" data-action="history">历史</span>';
+      return `<tr class="${rowClass}" ${r.note?`data-note="${r.note}"`:''}><td>${esc(r.id)}</td><td>${esc(r.name)}${status}</td><td><span class="type-tag">${esc(r.type||'字符串')}</span></td><td class="${valClass}">${esc(r.value)}</td><td>${actions}</td></tr>`;
+    }).join(''):'<tr><td colspan="5"><div class="table-empty">没有匹配的配置项</div></td></tr>';
+    $('#pagination').innerHTML=`<span style="margin-right:8px">共 ${rows.length} 条${configMode==='diff'?'变更项':''}</span><button class="page-btn" data-page="prev" ${pageNo<=1?'disabled':''}>‹</button>${Array.from({length:pages},(_,i)=>`<button class="page-btn ${pageNo===i+1?'active':''}" data-page="${i+1}">${i+1}</button>`).join('')}<button class="page-btn" data-page="next" ${pageNo>=pages?'disabled':''}>›</button>`;
+    const modes={before:['改造前 · 27 项','展示原有 21 项保留配置 + 本次将下线的 6 项。'],diff:['变更对照 · 删除 6 / 新增 14','红色删除线表示下线，绿色高亮表示新增；原配置项 ID 未在当前 PRD 标注时以“—”显示。'],after:['改造后 · 35 项','展示最终 35 项配置；ID 22～35 为新增普通字符串配置项。']};
+    $('#modeHint').textContent=modes[configMode][0];$('#prototypeCaption').innerHTML=`<span>${modes[configMode][1]}</span><span>本页 ${shown.length} 条 / 当前视图共 ${rows.length} 条　 · 　改造后总配置数 <b>35</b></span>`;
+    $('#prototypeFrame').classList.toggle('mode-after',configMode==='after');
+    $('#diffLegend').hidden=configMode!=='diff';
+    $$('.prototype-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===configMode));
+  }
+  $$('.prototype-tab').forEach(b=>b.addEventListener('click',()=>{configMode=b.dataset.mode;pageNo=1;renderConfigTable()}));
+  $('#configRows').addEventListener('click',e=>{
+    const action=e.target.closest('[data-action]');if(action){toast(action.dataset.action==='edit'?'原型演示：沿用现有编辑弹窗':'原型演示：沿用现有历史记录');return}
+    const row=e.target.closest('[data-note]');if(row)openNote(row.dataset.note);
+  });
+  $('#pagination').addEventListener('click',e=>{const b=e.target.closest('[data-page]');if(!b||b.disabled)return;const p=b.dataset.page;pageNo=p==='prev'?pageNo-1:p==='next'?pageNo+1:Number(p);renderConfigTable()});
+  $('#configSearch').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();pageNo=1;renderConfigTable()});
+  $('#searchBtn').addEventListener('click',()=>renderConfigTable());$('#resetBtn').addEventListener('click',()=>{$('#configSearch').value='';query='';pageNo=1;renderConfigTable()});
+  function renderScreenMap(){
+    const rows=[...KEEP_ROWS,...ADD_ROWS].filter(r=>SCREEN_COORDS[r.id]);
+    $('#screenMapBoard').insertAdjacentHTML('beforeend',rows.map(r=>{
+      const [x,y]=SCREEN_COORDS[r.id];
+      return `<button class="screen-id${r.kind==='add'?' added':''}" style="--x:${x}%;--y:${y}%" data-config-id="${r.id}" title="ID ${r.id} · ${esc(r.name)}" aria-label="查看 ID ${r.id} ${esc(r.name)}">${r.id}</button>`;
+    }).join(''));
+    $('#removedConfigList').innerHTML=DELETE_ROWS.map(r=>`<div class="removed-config-item"><b>${esc(r.name)} · ${esc(r.value)}</b>${esc(r.screenText)}</div>`).join('');
+    $('#screenMapBoard').insertAdjacentHTML('beforeend','<button class="screen-id removed" style="--x:96%;--y:86.5%" data-removed="1" title="原右下角模块下线 6 项">删×6</button>');
+  }
+  function openConfigMap(id){
+    const r=[...KEEP_ROWS,...ADD_ROWS].find(x=>x.id===Number(id)); if(!r)return;
+    const kind=r.kind==='add'?'本次新增配置':'原有保留配置';
+    drawer.innerHTML=`<div class="drawer-head"><div class="drawer-num">${esc(r.id)}</div><div><div class="drawer-kicker">${kind} · ${esc(r.type||'字符串')}</div><h3>${esc(r.name)}</h3></div><button class="drawer-close" data-close>×</button></div><div class="drawer-body"><div class="meta-row"><span class="meta-pill">配置 ID：${esc(r.id)}</span><span class="meta-pill">类型：${esc(r.type||'字符串')}</span></div><div class="ba"><div class="ba-box new"><span class="ba-lab">后台配置值</span>${esc(r.value)}</div><div class="ba-box mod"><span class="ba-lab">大屏具体对应文字 / 位置</span>${esc(r.screenText)}</div></div></div>`;
+    if(!drawer.open)drawer.showModal();
+  }
+  $('#screenMapBoard').addEventListener('click',e=>{const pin=e.target.closest('[data-config-id],[data-removed]');if(!pin)return;if(pin.dataset.configId)openConfigMap(pin.dataset.configId);else document.querySelector('.removed-config-panel').scrollIntoView({behavior:'smooth',block:'center'})});
+  $('#showScreenMap').addEventListener('click',()=>setView('screenMap'));
+  $('#backToConfig').addEventListener('click',()=>setView('prototype'));
+  $('#showSpec').addEventListener('click',()=>setView('spec'));$('#btnSpec').addEventListener('click',()=>setView('spec'));
+
+  function initNotes(){
+    $$('[data-note]').forEach(el=>{
+      if(el.dataset.ready)return; const n=MAP[el.dataset.note]; if(!n)return; el.dataset.ready='1'; el.classList.add('annot-host');
+      const b=document.createElement('button'); b.type='button'; b.className='annot-badge review-only'; b.textContent=n.no; b.title=n.title;
+      b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openNote(n.id)}); el.appendChild(b);
+    });
+  }
+  function openNote(id){
+    const n=MAP[id]; if(!n)return;
+    const old=n.before?`<div class="ba-box old"><span class="ba-lab">改前</span>${esc(n.before)}</div>`:'';
+    const cls=n.type==='新增'?'new':'mod';
+    const after=n.after?`<div class="ba-box ${cls}"><span class="ba-lab">${n.type==='新增'?'新增内容':'改后'}</span>${esc(n.after)}</div>`:'';
+    const rules=n.rules?.length?`<div class="drawer-sec"><h4>关键规则</h4><ul>${n.rules.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:'';
+    drawer.innerHTML=`<div class="drawer-head"><div class="drawer-num">${esc(n.no)}</div><div><div class="drawer-kicker">${esc(n.group)} · ${esc(n.type)}</div><h3>${esc(n.title)}</h3></div><button class="drawer-close" data-close>×</button></div><div class="drawer-body"><div class="meta-row"><span class="meta-pill">位置：${esc(n.loc||'后台配置')}</span></div><div class="ba">${old}${after}</div>${rules}</div>`;
+    if(!drawer.open)drawer.showModal();
+  }
+  drawer.addEventListener('click',e=>{if(e.target===drawer||e.target.closest('[data-close]'))drawer.close()});
+
+  function renderSpec(){
+    const m=SPEC.meta; $('#count').textContent=`(${SPEC.notes.length})`;
+    const base=`<div class="baseline">${m.baseline.map(x=>`<div class="baseline-item"><span class="baseline-label">${esc(x.label)}</span><span class="baseline-value">${esc(x.value)}</span></div>`).join('')}</div>`;
+    const ng=`<div class="nongoals"><b>本次不做（边界声明）</b><ul>${m.nonGoals.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    const body=SPEC.groups.map(g=>{
+      const items=SPEC.notes.filter(n=>n.group===g); if(!items.length)return'';
+      return `<tbody><tr class="group-hd"><th colspan="4">${esc(g)}</th></tr>${items.map(n=>`<tr class="spec-row" data-row="${n.id}"><td><button class="no-btn">${esc(n.no)}</button></td><td><b>${esc(n.title)}</b><div class="rule-hint">${esc(n.loc||'')}</div></td><td><span class="type-pill ${n.type==='新增'?'add':n.type==='删除'?'del':'mod'}">${esc(n.type)}</span></td><td>${n.before?`<div class="ba-inline"><span class="tag">改前</span><span class="txt-old">${esc(n.before)}</span></div>`:''}${n.after?`<div class="ba-inline"><span class="tag after">${n.type==='新增'?'新增':'改后'}</span><span class="txt-new">${esc(n.after)}</span></div>`:''}${n.rules?.length?`<div class="rule-hint">规则：${esc(n.rules[0])}</div>`:''}</td></tr>`).join('')}</tbody>`;
+    }).join('');
+    $('#specRoot').innerHTML=`<div class="dp-kicker">${esc(m.kicker)}</div><h1>${esc(m.title)}</h1><p class="dp-sub">${esc(m.summary)}</p><div class="dp-meta"><span>版本 <b>${esc(m.version)}</b></span><span>更新于 <b>${esc(m.updated)}</b></span><span>共 <b>${SPEC.notes.length}</b> 项变更说明</span></div>${base}${ng}<table class="spec-table"><colgroup><col style="width:64px"><col style="width:280px"><col style="width:82px"><col></colgroup><thead><tr><th>编号</th><th>改动点</th><th>类型</th><th>改前 → 改后</th></tr></thead>${body}</table>`;
+    $$('#specRoot [data-row]').forEach(r=>r.addEventListener('click',()=>openNote(r.dataset.row)));
+  }
+  function setView(v){
+    const spec=v==='spec', screenMap=v==='screenMap'; $('#appShell').hidden=spec||screenMap; $('#specPage').hidden=!spec; $('#screenMapPage').hidden=!screenMap;
+    $$('.proto-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v)); window.scrollTo(0,0);
+  }
+  function setClean(clean){document.body.classList.toggle('mode-clean',clean);const b=$('#modeToggle');b.classList.toggle('mode-on',!clean);b.textContent=clean?'纯净态':'评审态'}
+  $$('.proto-btn[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+  $('#modeToggle').addEventListener('click',()=>setClean(!document.body.classList.contains('mode-clean')));
+  renderConfigTable(); renderScreenMap(); renderSpec(); initNotes(); setClean(false); setView('prototype');
+})();
+</script>
+</body>
+</html>
