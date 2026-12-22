@@ -85,7 +85,7 @@
 
   <header>
     <h1>青岛地铁-工地项目</h1>
-    <p class="desc">原型与文档版本记录 · 共 6 个版本，新记录在最上方</p>
+    <p class="desc">原型与文档版本记录 · 共 7 个版本，新记录在最上方</p>
   </header>
 
   <article class="entry">
@@ -95,9 +95,32 @@
     </div>
     <div class="body">
       <div class="head">
-        <a class="file" href="../原型/华为人脸抓拍机接入需求原型20261222.html">华为人脸抓拍机接入需求原型</a>
+        <a class="file" href="../原型/华为人脸抓拍机接入需求原型20261222-v2.html">华为人脸抓拍机接入需求原型（v2）</a>
         <span class="badge">最新</span>
-        <span class="ver">2026-12-22 版</span>
+        <span class="ver">2026-12-22 版（v2）</span>
+      </div>
+      <ul class="changes">
+        <li><span class="req mod">需求 R03 · 移除</span>移除列表展示华为接入状态与协议版本需求，设备列表「设备状态」「设备模式」列恢复既有展示；删改精准退订并入 R05</li>
+        <li><span class="req mod">需求 R02 · 改动</span>保存后自动探测固件并统一建立 V1.0 元数据订阅，移除 V1.0 / V2.0 双协议自动切换</li>
+        <li><span class="req mod">需求 R05 · 改动</span>接口清单收敛为 V1.0 全生命周期接口（移除 V2.0 路径与降级逻辑），并合入删改按订阅 ID 精准退订约束</li>
+        <li><span class="req mod">需求 R06 · 改动</span>回调解析收敛为 V1.0 扁平结构，改为按 faceID 过滤非人脸报文</li>
+        <li><span class="req mod">需求 R04 · 改动</span>定时巡检与续期统一收敛至 V1.0 接口</li>
+        <li><span class="req mod">需求 R08 / R09 · 改动</span>现场设置、首期基线与实机核验清单收敛至 SDC 8.1–8.2 与 V1.0，明确本期不做 V2.0 接口</li>
+        <li><span class="req doc">原型 · 调整</span>移除列表华为状态/版本展示及接入检测中的 V2.0 降级模拟项，同步更新示例设备固件与需求清单（共 7 项）</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="entry">
+    <div class="meta">
+      <div class="date">2026-12-22</div>
+      <div class="type">原型</div>
+    </div>
+    <div class="body">
+      <div class="head">
+        <a class="file" href="../原型/华为人脸抓拍机接入需求原型20261222.html">华为人脸抓拍机接入需求原型</a>
+        <span class="badge old">历史</span>
+        <span class="ver">2026-12-22 版（v1）</span>
       </div>
       <ul class="changes">
         <li><span class="req">原型 · 新增</span>新增独立原型《华为人脸抓拍机接入需求原型》，包含设备管理华为增量、接入方案与现场设置、独立需求清单三个视图</li>
