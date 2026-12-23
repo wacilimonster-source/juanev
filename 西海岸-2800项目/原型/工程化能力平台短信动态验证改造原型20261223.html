@@ -1,0 +1,2902 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自动化封装及工程化能力平台 · 短信动态验证改造原型（合体版）</title>
+<style>
+  :root {
+    /* 1. 产品主题 Token（还原目标系统：自动化封装及工程化能力平台 / Fusion Design） */
+    --brand: #2ECEFF;
+    --brand-h: #14B8EC;
+    --brand-deep: #0E9BD1;
+    --brand-soft: #E8F9FF;
+    --navy: #11183F;
+    --navy-2: #1A2454;
+    --navy-active: #23326B;
+    --ink: #212B42;
+    --ink-2: #525E75;
+    --ink-3: #888D98;
+    --bg: #EFF2F6;
+    --surface: #FFFFFF;
+    --line: #E6EBF2;
+    --border: #D5DCE6;
+    --danger: #F3490F;
+    --warn: #D97706;
+    --warn-bg: #FFFBEB;
+    --warn-line: #FDE68A;
+    --ok: #10B981;
+    --radius: 4px;
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* 2. 原型评审框架 Token（合体版模板统一规范） */
+    --annot: #E11D48;
+    --diff-add: #059669;
+    --diff-add-bg: #ECFDF5;
+    --diff-mod: #E11D48;
+    --diff-mod-bg: #FFF1F2;
+    --diff-del-ink: #94A3B8;
+    --diff-del-bg: #F8FAFC;
+    --demo: #7C3AED;
+    --demo-bg: #F5F3FF;
+    --bar-bg: #0F172A;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.6 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand-deep); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  [hidden] { display: none !important; }
+
+  /* ================= 视图 1：登录页（高度还原 idaiaesp /login） ================= */
+  .login-page {
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 28% 42%, rgba(46, 206, 255, 0.22), transparent 44%),
+      radial-gradient(circle at 74% 32%, rgba(30, 88, 198, 0.34), transparent 48%),
+      linear-gradient(135deg, #090F2C 0%, #11183F 48%, #0C1A3E 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 64px;
+  }
+  .login-bg-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(46, 206, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46, 206, 255, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    pointer-events: none;
+  }
+  .login-header {
+    position: relative;
+    z-index: 2;
+    padding: 20px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ai-logo {
+    width: 148px;
+    height: 40px;
+    background: rgba(13, 20, 48, 0.85);
+    border: 1px solid rgba(46, 206, 255, 0.2);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 0.55em;
+    padding-left: 0.55em;
+    user-select: none;
+  }
+  .login-stage {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    width: min(1240px, calc(100% - 48px));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.15fr 420px;
+    align-items: center;
+    gap: 48px;
+    padding: 12px 0 36px;
+  }
+  .detect-visual {
+    position: relative;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .detect-frame {
+    width: min(440px, 100%);
+    height: 290px;
+    border: 1.5px dashed rgba(46, 206, 255, 0.65);
+    background: linear-gradient(180deg, rgba(46, 206, 255, 0.14) 0%, rgba(17, 24, 63, 0.18) 100%);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .detect-frame::before,
+  .detect-frame::after,
+  .detect-corners::before,
+  .detect-corners::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: var(--brand);
+    border-style: solid;
+  }
+  .detect-frame::before { top: -2px; left: -2px; border-width: 3px 0 0 3px; }
+  .detect-frame::after { top: -2px; right: -2px; border-width: 3px 3px 0 0; }
+  .detect-corners::before { bottom: -2px; left: -2px; border-width: 0 0 3px 3px; }
+  .detect-corners::after { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; }
+  .detect-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--brand);
+    border: 1px solid rgba(46, 206, 255, 0.45);
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+    background: rgba(17, 24, 63, 0.6);
+  }
+  .detect-title {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .detect-sub {
+    font-size: 13px;
+    color: rgba(215, 232, 255, 0.72);
+    line-height: 1.7;
+  }
+
+  .login-card {
+    background: rgba(16, 25, 66, 0.84);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(114, 165, 255, 0.24);
+    border-radius: 6px;
+    box-shadow: 0 22px 54px rgba(4, 10, 32, 0.55);
+    padding: 30px 32px 26px;
+    color: #FFFFFF;
+  }
+  .login-card-title {
+    margin: 0 0 22px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.03em;
+    color: #FFFFFF;
+  }
+  .lf-item {
+    margin-bottom: 15px;
+    padding: 4px;
+    border-radius: 4px;
+  }
+  .lf-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: rgba(235, 242, 255, 0.92);
+    margin-bottom: 6px;
+  }
+  .lf-label em { color: #FF6B6B; font-style: normal; }
+  .lf-input-wrap {
+    height: 40px;
+    background: #FFFFFF;
+    border: 1px solid #D9E2EC;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .lf-input-wrap:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 2px rgba(46, 206, 255, 0.25);
+  }
+  .lf-input-wrap input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13.5px;
+  }
+  .lf-input-wrap input::placeholder { color: #9BA4B5; }
+  .lf-eye {
+    border: 0;
+    background: transparent;
+    color: #7B879B;
+    font-size: 12px;
+    padding: 2px 0 2px 8px;
+    white-space: nowrap;
+  }
+  .lf-eye:hover { color: var(--ink); }
+  .lf-input-wrap.sms-wrap { padding-right: 0; }
+  .lf-send-btn {
+    height: 100%;
+    padding: 0 13px;
+    border: 0;
+    border-left: 1px solid #E2E8F0;
+    background: transparent;
+    color: var(--brand-deep);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.15s, background 0.15s;
+  }
+  .lf-send-btn:hover:not(:disabled) { background: #F0FAFF; color: #0284C7; }
+  .lf-send-btn:disabled { color: #A0AEC0; cursor: not-allowed; }
+
+  .lf-phone-mask {
+    margin: -4px 0 12px;
+    padding: 7px 12px;
+    border-radius: 4px;
+    background: rgba(46, 206, 255, 0.16);
+    border: 1px solid rgba(46, 206, 255, 0.36);
+    color: #CCF3FF;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .lf-phone-mask.is-preview {
+    color: rgba(204, 243, 255, 0.72);
+    font-size: 12px;
+  }
+  body.mode-clean .lf-phone-mask.is-preview { display: none !important; }
+
+  .lf-helper {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: rgba(203, 213, 225, 0.78);
+  }
+  .lf-status {
+    min-height: 20px;
+    margin: 4px 0 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .lf-status.err { color: #FCA5A5; }
+  .lf-status.ok { color: #6EE7B7; }
+  .lf-submit-wrap {
+    padding: 4px;
+    border-radius: 4px;
+  }
+  .lf-submit {
+    width: 100%;
+    height: 42px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    transition: background 0.15s;
+  }
+  .lf-submit:hover { background: var(--brand-h); }
+  .lf-demo-strip {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(148, 163, 184, 0.3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .login-footer {
+    position: relative;
+    z-index: 2;
+    height: 44px;
+    background: rgba(11, 17, 45, 0.9);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(203, 213, 225, 0.7);
+    font-size: 12px;
+  }
+
+  /* 登录页深色卡片内覆盖 Diff 背景以便高对比度阅读 */
+  .login-card [data-diff="add"] {
+    background: rgba(5, 150, 105, 0.14);
+    border-color: #34D399;
+  }
+  .login-card [data-diff="mod"] {
+    background: rgba(225, 29, 72, 0.14);
+    border-color: #FB7185;
+  }
+  .login-card .diff-old {
+    background: rgba(15, 23, 42, 0.65);
+    border-color: rgba(148, 163, 184, 0.45);
+    color: #CBD5E1;
+  }
+
+  /* ================= 视图 2：后台业务壳（还原实测极星平台壳结构） ================= */
+  .admin-layout {
+    display: flex;
+    min-height: 100vh;
+    padding-bottom: 64px;
+  }
+  .sider {
+    width: 200px;
+    flex: 0 0 200px;
+    background: var(--navy);
+    color: rgba(255, 255, 255, 0.72);
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+  }
+  .sider-logo {
+    height: 60px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sider-logo-box {
+    width: 100%;
+    height: 40px;
+    background: #171E37;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.5em;
+    padding-left: 0.5em;
+  }
+  .sider-nav {
+    flex: 1;
+    padding: 6px 0;
+    overflow-y: auto;
+  }
+  .menu-item {
+    height: 42px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.72);
+    cursor: default;
+  }
+  .menu-item.expanded { color: #FFFFFF; }
+  .menu-item .m-left { display: flex; align-items: center; gap: 10px; }
+  .menu-ico {
+    width: 15px;
+    height: 15px;
+    display: inline-grid;
+    place-items: center;
+    font-size: 12px;
+    opacity: 0.78;
+  }
+  .menu-chev { font-size: 11px; opacity: 0.6; }
+  .submenu { padding: 2px 0 6px; }
+  .submenu-item {
+    height: 38px;
+    padding: 0 18px 0 43px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.66);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .submenu-item:hover { color: #FFFFFF; background: rgba(255, 255, 255, 0.05); }
+  .submenu-item.active {
+    background: var(--navy-active);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .sider-more {
+    height: 46px;
+    padding: 0 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  .main-wrap {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+  .topbar {
+    height: 60px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar-toggle {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 16px;
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+  }
+  .topbar-toggle:hover { background: #F1F5F9; }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .user-trigger-wrap { position: relative; }
+  .user-trigger {
+    border: 0;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 8px;
+    border-radius: 4px;
+    color: var(--ink);
+    font-size: 14px;
+  }
+  .user-trigger:hover { background: #F5F7FA; }
+  .robot-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #D6DDE8;
+    color: #6B7890;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .bell-btn {
+    position: relative;
+    border: 0;
+    background: transparent;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    color: var(--ink);
+    font-size: 16px;
+  }
+  .bell-dot {
+    position: absolute;
+    top: 4px;
+    right: 5px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--danger);
+    border: 1.5px solid #FFFFFF;
+  }
+
+  /* 右上角下拉菜单 */
+  .user-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 176px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: 0 10px 28px rgba(17, 24, 63, 0.14);
+    padding: 6px;
+    z-index: 45;
+  }
+  .dd-item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 8px 10px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    text-align: left;
+  }
+  .dd-item:hover { background: #F5F7FA; color: var(--brand-deep); }
+  .dd-item.danger:hover { color: var(--danger); background: #FFF5F2; }
+
+  .content {
+    flex: 1;
+    padding: 16px 24px 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .crumb {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .crumb b { color: var(--ink); font-weight: 500; }
+
+  .page-card {
+    flex: 1;
+    background: var(--surface);
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(17, 24, 63, 0.04);
+    display: flex;
+    flex-direction: column;
+  }
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  .tab-btn {
+    border: 0;
+    background: transparent;
+    height: 46px;
+    padding: 0 4px;
+    font-size: 14px;
+    color: var(--ink-2);
+    position: relative;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active {
+    color: var(--brand-deep);
+    font-weight: 500;
+  }
+  .tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--brand);
+  }
+  .page-body { padding: 20px 24px 28px; }
+
+  .warn-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    color: #92400E;
+    font-size: 13px;
+  }
+  .warn-banner strong { color: #78350F; }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .toolbar .spacer { flex: 1; }
+
+  /* ================= 通用按钮 / 表格 / 标签 / 抽屉 ================= */
+  .btn {
+    height: 32px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover { border-color: #94A3B8; }
+  .btn.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .btn.primary:hover { background: var(--brand-h); border-color: var(--brand-h); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .inp, .sel {
+    height: 34px;
+    padding: 0 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 13px;
+    color: var(--ink);
+    outline: none;
+    width: 100%;
+  }
+  .inp:focus, .sel:focus { border-color: var(--brand); }
+  .inp:disabled, .sel:disabled {
+    background: #F4F6F9;
+    color: #94A3B8;
+    cursor: not-allowed;
+  }
+  .phone-input-group {
+    display: flex;
+    align-items: center;
+    height: 34px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .phone-input-group:focus-within { border-color: var(--brand); }
+  .phone-prefix {
+    height: 100%;
+    padding: 0 10px;
+    display: grid;
+    place-items: center;
+    background: #F8FAFC;
+    border-right: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .phone-input-group input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .data-table th {
+    background: #F5F7FA;
+    color: var(--ink-2);
+    font-weight: 500;
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+  .data-table tbody tr:hover td { background: #FAFBFD; }
+  .op-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .op-link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--brand-deep);
+    font-size: 13px;
+  }
+  .op-link:hover:not(:disabled) { text-decoration: underline; }
+  .op-link.danger { color: var(--danger); }
+  .op-link:disabled {
+    color: #CBD5E1;
+    cursor: not-allowed;
+  }
+  .op-sep { color: #E2E8F0; user-select: none; }
+
+  .phone-val {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .unbound-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 3px;
+    background: #FEF3C7;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .self-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 5px;
+    border-radius: 2px;
+    background: #E8F9FF;
+    color: var(--brand-deep);
+    font-size: 11px;
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .pager-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pager-box {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: inline-grid;
+    place-items: center;
+    background: #FFFFFF;
+    color: var(--ink-2);
+  }
+  .pager-box.active { border-color: var(--brand); color: var(--brand-deep); }
+
+  .admin-footer {
+    text-align: center;
+    font-size: 12px;
+    color: #A0A8B7;
+    padding: 14px 0 8px;
+  }
+
+  /* ================= 业务侧滑抽屉（还原 Fusion Design Drawer） ================= */
+  .biz-drawer-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.34);
+    z-index: 60;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .biz-drawer {
+    width: 460px;
+    max-width: 94vw;
+    height: 100vh;
+    background: var(--surface);
+    box-shadow: -12px 0 36px rgba(15, 23, 42, 0.16);
+    display: flex;
+    flex-direction: column;
+  }
+  .biz-drawer-head {
+    height: 56px;
+    padding: 0 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+    flex: none;
+  }
+  .biz-drawer-close {
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+    color: var(--ink-3);
+    padding: 2px 6px;
+  }
+  .biz-drawer-close:hover { color: var(--ink); }
+  .biz-drawer-body {
+    flex: 1;
+    overflow: auto;
+    padding: 22px 24px;
+  }
+  .biz-drawer-foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background: #FAFBFD;
+    flex: none;
+  }
+  .f-row {
+    margin-bottom: 18px;
+    padding: 6px;
+    border-radius: 4px;
+  }
+  .f-label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink);
+    margin-bottom: 7px;
+    font-weight: 500;
+  }
+  .f-label em { color: var(--danger); font-style: normal; }
+  .f-hint {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.5;
+  }
+  .f-err {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--danger);
+  }
+  .f-ok {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--ok);
+  }
+
+  /* 关于弹窗（还原实测深蓝底弹窗） */
+  .about-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.44);
+    z-index: 65;
+    display: grid;
+    place-items: center;
+    padding: 16px;
+  }
+  .about-box {
+    width: 420px;
+    max-width: 100%;
+    background: linear-gradient(145deg, #11183F 0%, #1C2B68 100%);
+    color: #FFFFFF;
+    border-radius: 6px;
+    padding: 24px 26px;
+    box-shadow: 0 20px 50px rgba(8, 12, 34, 0.45);
+    position: relative;
+  }
+  .about-box h3 { margin: 0 0 14px; font-size: 17px; }
+  .about-meta { font-size: 13px; color: rgba(255, 255, 255, 0.82); line-height: 1.9; }
+  .about-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 20px;
+  }
+
+  .toast {
+    position: fixed;
+    top: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    z-index: 120;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+  }
+
+  /* ================= 就地改前/改后对比 & 角标系统（合体版模板规范） ================= */
+  .annot-wrap { display: inline-flex; align-items: center; gap: 6px; position: relative; }
+  .annot-inline-box { display: inline-flex; align-items: center; gap: 6px; padding: 2px 6px; border-radius: 3px; }
+  .annot-host { position: relative; }
+  .annot-host::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--annot);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .annot-badge {
+    position: absolute;
+    top: -11px;
+    left: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--annot);
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    z-index: 12;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+    transition: transform 0.15s;
+  }
+  .annot-badge:hover { transform: scale(1.12); }
+  .annot-badge.right { left: auto; right: -10px; }
+  .annot-badge.inline {
+    position: static;
+    width: 20px;
+    height: 20px;
+    font-size: 10.5px;
+    margin-left: 2px;
+    flex: none;
+    box-shadow: none;
+  }
+
+  .annot-flash::after { animation: annotFlash 0.85s ease 2; }
+  @keyframes annotFlash {
+    50% { box-shadow: 0 0 0 7px rgba(225, 29, 72, 0.32); border-color: #FB7185; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .annot-flash::after { animation: none; box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.25); }
+  }
+
+  [data-diff="add"] {
+    border: 1px dashed var(--diff-add);
+    background: var(--diff-add-bg);
+    border-radius: 3px;
+  }
+  [data-diff="mod"] {
+    border: 1px dashed var(--diff-mod);
+    background: var(--diff-mod-bg);
+    border-radius: 3px;
+  }
+  [data-diff="del"] {
+    border: 1px dashed #CBD5E1;
+    background: var(--diff-del-bg);
+    color: var(--diff-del-ink) !important;
+    text-decoration: line-through;
+    border-radius: 3px;
+  }
+  .diff-tag {
+    font-style: normal;
+    font-size: 10.5px;
+    line-height: 16px;
+    font-weight: 600;
+    padding: 0 5px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .diff-tag.add { background: var(--diff-add); color: #FFFFFF; }
+  .diff-tag.mod { background: var(--diff-mod); color: #FFFFFF; }
+  .diff-old {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+    border: 1px dashed #CBD5E1;
+    background: #F8FAFC;
+    color: var(--diff-del-ink);
+    text-decoration: line-through;
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 18px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* 原型演示胶囊（开发不实现） */
+  [data-proto-only] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px 2px 3px;
+    border: 1px dashed var(--demo);
+    background: var(--demo-bg);
+    color: #5B21B6;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 18px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  [data-proto-only]::before {
+    content: "原型";
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--demo);
+    color: #FFFFFF;
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+  [data-proto-only]:hover { background: #EDE9FE; }
+  [data-proto-only].is-on {
+    background: #7C3AED;
+    color: #FFFFFF;
+    border-style: solid;
+  }
+  [data-proto-only].is-on::before { background: rgba(255, 255, 255, 0.25); }
+
+  /* 纯净态：一键回归最终交付界面 */
+  body.mode-clean .annot-host::after,
+  body.mode-clean .annot-badge,
+  body.mode-clean [data-diff="del"],
+  body.mode-clean .diff-old,
+  body.mode-clean .diff-tag,
+  body.mode-clean [data-proto-only],
+  body.mode-clean .lf-demo-strip {
+    display: none !important;
+  }
+  body.mode-clean [data-diff="add"],
+  body.mode-clean [data-diff="mod"] {
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+  body.mode-clean .warn-banner[data-diff="add"] {
+    border-color: var(--warn-line) !important;
+    background: var(--warn-bg) !important;
+  }
+  body.mode-clean .lf-phone-mask[data-diff="add"] {
+    border-color: rgba(46, 206, 255, 0.36) !important;
+    background: rgba(46, 206, 255, 0.16) !important;
+  }
+
+  /* ================= 原生 <dialog> 右侧需求抽屉 ================= */
+  dialog.spec-drawer {
+    margin: 0 0 0 auto;
+    width: 448px;
+    max-width: 94vw;
+    height: 100vh;
+    max-height: 100vh;
+    border: 0;
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: -16px 0 44px rgba(15, 23, 42, 0.22);
+    display: flex;
+    flex-direction: column;
+  }
+  dialog.spec-drawer:not([open]) { display: none; }
+  dialog.spec-drawer::backdrop { background: rgba(15, 23, 42, 0.32); }
+  .drawer-head {
+    background: linear-gradient(125deg, #11183F 0%, #0E6EA8 100%);
+    color: #FFFFFF;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: none;
+  }
+  .drawer-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--annot);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .drawer-kicker { font-size: 11.5px; opacity: 0.8; margin-bottom: 2px; }
+  .drawer-head h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.4; }
+  .drawer-close {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 18px;
+    line-height: 1;
+    flex: none;
+  }
+  .drawer-close:hover { background: rgba(255, 255, 255, 0.28); }
+  .drawer-body {
+    flex: 1;
+    overflow: auto;
+    padding: 18px 20px 26px;
+  }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .meta-pill {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: var(--radius);
+    background: #F1F5F9;
+    color: var(--ink-2);
+  }
+  .ba-stack { display: grid; gap: 10px; margin-bottom: 18px; }
+  .ba-box {
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .ba-box.old { background: #F8FAFC; border: 1px solid #E2E8F0; color: var(--ink-2); }
+  .ba-box.new { background: #FFF5F6; border: 1px solid #FECDD3; color: #881337; }
+  .ba-box.add { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+  .ba-lab { display: inline-block; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+  .drawer-sec { margin-top: 16px; }
+  .drawer-sec h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .drawer-sec h4::before {
+    content: "";
+    width: 3px;
+    height: 12px;
+    background: var(--brand-deep);
+    border-radius: 1px;
+  }
+  .drawer-sec ol, .drawer-sec ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .check-list { list-style: none; padding-left: 0 !important; }
+  .check-list li { position: relative; padding-left: 18px; }
+  .check-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--diff-add);
+    font-weight: 700;
+  }
+  .drawer-foot {
+    border-top: 1px solid var(--line);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    background: var(--surface);
+  }
+  .drawer-nav { display: flex; gap: 6px; margin-right: auto; }
+
+  /* ================= 视图 3：独立需求清单页（出版级排版 + 技术附录） ================= */
+  .docpage {
+    background: #FFFFFF;
+    min-height: 100vh;
+    padding: 46px clamp(20px, 5vw, 72px) 104px;
+  }
+  .doc-inner { max-width: 1060px; margin: 0 auto; }
+  .dp-kicker {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-deep);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .docpage h1 {
+    margin: 0 0 12px;
+    font-size: clamp(25px, 3vw, 33px);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #0F172A;
+  }
+  .dp-sub {
+    margin: 0;
+    max-width: 78ch;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .dp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 18px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #0F172A;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .dp-meta b { color: #0F172A; font-weight: 600; }
+
+  .baseline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .baseline-item { border-left: 2px solid var(--brand-deep); padding-left: 12px; }
+  .baseline-label { display: block; font-size: 12px; color: var(--ink-3); margin-bottom: 3px; }
+  .baseline-value { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+
+  .nongoals {
+    margin-top: 20px;
+    padding: 14px 18px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-left: 3px solid #64748B;
+    border-radius: var(--radius);
+  }
+  .nongoals-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .nongoals ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0 10px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13.5px;
+  }
+  .spec-table th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding: 12px 12px 10px 0;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .spec-table td {
+    padding: 14px 12px 14px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    line-height: 1.65;
+  }
+  .spec-table tbody tr.spec-row { cursor: pointer; }
+  .spec-table tbody tr.spec-row:hover td { background: #F8FAFC; }
+  .spec-table .group-hd th {
+    padding: 22px 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    border-bottom: 1px solid #0F172A;
+  }
+  .no-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--annot);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+  }
+  .no-plain {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    padding-left: 4px;
+  }
+  .type-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .type-pill.add { background: #ECFDF5; color: #047857; }
+  .type-pill.mod { background: #FFF1F2; color: #BE123C; }
+  .type-pill.del { background: #F1F5F9; color: #475569; }
+  .type-pill.keep { background: #EFF6FF; color: #1D4ED8; }
+  .ba-inline { display: flex; gap: 8px; align-items: baseline; margin: 2px 0; }
+  .ba-inline .tag {
+    flex: none;
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 2px;
+    background: #F1F5F9;
+    color: var(--ink-2);
+  }
+  .ba-inline .tag.after { background: #FFF1F2; color: #BE123C; }
+  .ba-inline .tag.add { background: #ECFDF5; color: #047857; }
+  .ba-inline .txt-old { color: var(--ink-3); }
+  .ba-inline .txt-new { color: var(--ink); font-weight: 500; }
+  .rule-hint { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+
+  /* 附录：交互状态、短信接口与割接清单 */
+  .appendix {
+    margin-top: 42px;
+    padding-top: 28px;
+    border-top: 2px solid #0F172A;
+  }
+  .appendix h2 {
+    margin: 0 0 14px;
+    font-size: 19px;
+    color: #0F172A;
+  }
+  .appendix h3 {
+    margin: 24px 0 10px;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .ap-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .ap-card {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px 18px;
+    background: #FAFBFD;
+  }
+  .ap-card h4 { margin: 0 0 10px; font-size: 14px; color: #0F172A; }
+  .ap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+  .ap-table th, .ap-table td {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .ap-table th { background: #F1F5F9; color: var(--ink-2); font-weight: 600; }
+  .ap-code {
+    background: #0F172A;
+    color: #E2E8F0;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font: 12px/1.6 var(--font-mono);
+    overflow-x: auto;
+    margin: 8px 0 0;
+  }
+  code.inline {
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #F1F5F9;
+    color: #0F4C81;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .ap-list { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--ink-2); line-height: 1.75; }
+
+  /* ================= 底部悬浮深色工具条（合体版模板统一规范） ================= */
+  .proto-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 50;
+    background: var(--bar-bg);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.36);
+    font-size: 12.5px;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .proto-label { color: #94A3B8; padding: 0 8px; font-size: 11.5px; }
+  .proto-btn {
+    border: 0;
+    background: transparent;
+    color: #CBD5E1;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .proto-btn:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+  .proto-btn.active { background: #0E9BD1; color: #FFFFFF; font-weight: 500; }
+  .proto-btn.mode-on { background: rgba(225, 29, 72, 0.9); color: #FFFFFF; }
+  .proto-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); margin: 0 4px; flex: none; }
+  .proto-hint { color: #94A3B8; padding: 0 8px 0 4px; font-size: 11.5px; }
+
+  @media (max-width: 960px) {
+    .login-stage { grid-template-columns: 1fr; max-width: 440px; }
+    .detect-visual { display: none; }
+    .sider { display: none; }
+    .ap-grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     视图 1：登录页（https://idaiaesp.qdxgysy.com:8081/login）
+     ========================================================= -->
+<section class="login-page" id="view-login">
+  <div class="login-bg-grid" aria-hidden="true"></div>
+  <header class="login-header">
+    <div class="ai-logo" aria-label="AI Logo">AI</div>
+  </header>
+
+  <div class="login-stage">
+    <div class="detect-visual" aria-hidden="true">
+      <div class="detect-frame">
+        <span class="detect-corners"></span>
+        <div class="detect-badge">SECURITY · SMS 2FA ENABLED</div>
+        <div class="detect-title">自动化封装及工程化能力平台</div>
+        <div class="detect-sub">独立账号体系接入短信动态二次校验<br>与统一认证平台保持一致的「同页双因子」登录体验</div>
+      </div>
+    </div>
+
+    <div class="login-card">
+      <h1 class="login-card-title">自动化封装及<br>工程化能力平台</h1>
+
+      <form id="loginForm" novalidate>
+        <div class="lf-item">
+          <label class="lf-label" for="loginUser"><em>*</em>账号</label>
+          <div class="lf-input-wrap">
+            <input id="loginUser" name="username" autocomplete="off" placeholder="请输入账号">
+          </div>
+        </div>
+
+        <div class="lf-item">
+          <label class="lf-label" for="loginPass"><em>*</em>密码</label>
+          <div class="lf-input-wrap">
+            <input id="loginPass" name="password" type="password" autocomplete="off" placeholder="请输入密码">
+            <button class="lf-eye" type="button" id="toggleLoginPass">显示</button>
+          </div>
+        </div>
+
+        <!-- 改动点 R01：脱敏手机号提示条（初始在纯净态隐藏；评审态展示占位说明） -->
+        <div class="lf-phone-mask is-preview" id="loginPhoneMask" data-diff="add" data-note="R01" data-note-pos="right" aria-live="polite">
+          [发送后显示] 短信发送至 156****9600
+        </div>
+
+        <!-- 改动点 R02：同页短信验证码输入与获取按钮 -->
+        <div class="lf-item" id="loginSmsRow" data-diff="add" data-note="R02" data-note-pos="right">
+          <label class="lf-label" for="loginSmsCode">
+            <em>*</em>短信验证码
+            <i class="diff-tag add">新增</i>
+          </label>
+          <div class="lf-input-wrap sms-wrap">
+            <input id="loginSmsCode" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="请输入6位短信验证码">
+            <button class="lf-send-btn" type="button" id="btnLoginSendSms" disabled>获取验证码</button>
+          </div>
+          <div class="lf-helper">验证码有效期5分钟 · 60秒后可重新发送</div>
+        </div>
+
+        <div class="lf-status" id="loginStatus" role="status" aria-live="polite"></div>
+
+        <!-- 改动点 R03：登录提交升级为账号+密码+短信验证码同页校验 -->
+        <div class="lf-submit-wrap" id="loginSubmitWrap" data-diff="mod" data-note="R03" data-note-pos="right">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:4px">
+            <span class="diff-old">原：仅校验账号 + 密码</span>
+          </div>
+          <button class="lf-submit" type="submit">登录</button>
+        </div>
+      </form>
+
+      <!-- 原型演示快捷触发器（开发不实现，纯净态自动隐藏） -->
+      <div class="lf-demo-strip">
+        <button type="button" data-proto-only id="demoLoginBound">填充已绑定账号 (Administrator)</button>
+        <button type="button" data-proto-only id="demoLoginUnbound">填充未绑定存量号 (ltadmin)</button>
+        <button type="button" data-proto-only id="demoSmsFail">模拟短信通道失败：关</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="login-footer">版权所有 ©2023 山东极视角科技股份有限公司 鲁ICP备2023024729号-1</footer>
+</section>
+
+<!-- =========================================================
+     视图 2：后台壳 + 管理中心 > 用户管理（账户管理 / 角色管理）
+     ========================================================= -->
+<div class="admin-layout" id="app-shell" hidden>
+  <aside class="sider" aria-label="侧边导航">
+    <div class="sider-logo">
+      <div class="sider-logo-box">AI</div>
+    </div>
+    <nav class="sider-nav">
+      <div class="menu-item"><span class="m-left"><span class="menu-ico">◫</span>数据看板</span></div>
+      <div class="menu-item"><span class="m-left"><span class="menu-ico">⊞</span>应用中心</span></div>
+      <div class="menu-item"><span class="m-left"><span class="menu-ico">◬</span>预警中心</span><span class="menu-chev">⌄</span></div>
+      <div class="menu-item"><span class="m-left"><span class="menu-ico">◰</span>算法中心</span><span class="menu-chev">⌄</span></div>
+      <div class="menu-item"><span class="m-left"><span class="menu-ico">▤</span>接入中心</span><span class="menu-chev">⌄</span></div>
+      <div class="menu-item expanded"><span class="m-left"><span class="menu-ico">⚙</span>管理中心</span><span class="menu-chev">⌃</span></div>
+      <div class="submenu">
+        <div class="submenu-item">算法配置</div>
+        <div class="submenu-item">算力资源</div>
+        <div class="submenu-item">报警配置</div>
+        <div class="submenu-item">集群管理</div>
+        <div class="submenu-item">视图库管理</div>
+        <div class="submenu-item">消息提醒</div>
+        <div class="submenu-item active">用户管理</div>
+        <div class="submenu-item">系统设置</div>
+      </div>
+    </nav>
+    <div class="sider-more"><span>☰　更多</span><span>›</span></div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <button class="topbar-toggle" type="button" title="折叠菜单" aria-label="折叠菜单">☰</button>
+      <div class="topbar-right">
+        <div class="user-trigger-wrap">
+          <button class="user-trigger" type="button" id="btnUserMenu" aria-expanded="false">
+            <span class="robot-avatar">🤖</span>
+            <span id="currentUserName">Administrator</span>
+          </button>
+          <div class="user-dropdown" id="userDropdown" hidden>
+            <button class="dd-item" type="button" id="btnOpenAbout"><span>关于</span></button>
+            <button class="dd-item danger" type="button" id="btnLogout"><span>退出登录</span></button>
+          </div>
+        </div>
+        <button class="bell-btn" type="button" title="消息提醒" aria-label="消息提醒">
+          🔔<span class="bell-dot"></span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="crumb">管理中心 <span>&gt;</span> <b>用户管理</b></div>
+
+      <section class="page-card" id="view-account">
+        <div class="tab-bar">
+          <button class="tab-btn" type="button" data-tab="role">角色管理</button>
+          <button class="tab-btn active" type="button" data-tab="account">账户管理</button>
+        </div>
+
+        <!-- Tab 1: 角色管理（保持现状，供对照查看） -->
+        <div class="page-body" id="tab-role" hidden>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>角色</th>
+                <th>已分配用户量</th>
+                <th>最近编辑时间</th>
+                <th style="width:160px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="roleRows"></tbody>
+          </table>
+          <div class="pager">
+            <span>共 3 条</span>
+            <div class="pager-ctrl">
+              <span class="pager-box">10 条/页</span>
+              <span class="pager-box active">1</span>
+              <span>/ 1页</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 账户管理（本次核心改造页面） -->
+        <div class="page-body" id="tab-account">
+          <!-- 改动点 R05：存量未绑定手机号提醒条 -->
+          <div class="warn-banner" id="unboundBanner" data-diff="add" data-note="R05">
+            <div>
+              <strong>存量账号提醒：</strong>当前存在 <b id="unboundCount">3</b> 个未绑定手机号的账号，未绑定手机号将无法通过短信验证登录，请点击对应账号的「编辑」及时补录。
+            </div>
+            <i class="diff-tag add">新增</i>
+          </div>
+
+          <div class="toolbar">
+            <span class="annot-wrap" data-diff="mod">
+              <button class="btn primary" type="button" id="btnAddAccount">添加账号</button>
+              <i class="diff-tag mod">内含必填手机 06</i>
+            </span>
+
+            <button type="button" data-proto-only id="demoSwitchActor" title="原型演示：验证超管与普通管理员的操作权限边界">
+              切换视角：当前为 Administrator（超管）
+            </button>
+            <span class="spacer"></span>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:180px">用户名</th>
+                <th style="width:150px">角色</th>
+                <th style="width:210px">
+                  <span class="annot-inline-box" id="colPhoneHead" data-diff="add" data-note="R04" data-note-pos="inline">
+                    <span>手机号</span>
+                    <i class="diff-tag add">新增</i>
+                  </span>
+                </th>
+                <th style="width:200px">最后登录时间</th>
+                <th>
+                  <span class="annot-inline-box" id="colOpHead" data-diff="mod" data-note="R08" data-note-pos="inline">
+                    <span>操作</span>
+                    <span class="diff-old">原：超管/Admin编辑全禁</span>
+                  </span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="accountRows"></tbody>
+          </table>
+
+          <div class="pager">
+            <span id="accountTotal">共 7 条</span>
+            <div class="pager-ctrl">
+              <span class="pager-box">10 条/页</span>
+              <span class="pager-box active">1</span>
+              <span>/ 1页</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="admin-footer">版权所有 ©2023 山东极视角科技股份有限公司 鲁ICP备2023024729号-1</footer>
+    </main>
+  </div>
+</div>
+
+<!-- ================= 业务抽屉 1：添加账号 ================= -->
+<div class="biz-drawer-mask" id="addAccountDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="addTitle">
+  <div class="biz-drawer">
+    <div class="biz-drawer-head">
+      <span id="addTitle">添加账号</span>
+      <button class="biz-drawer-close" type="button" data-close-biz>×</button>
+    </div>
+    <div class="biz-drawer-body">
+      <div class="f-row">
+        <label class="f-label" for="addUsername"><em>*</em>用户名</label>
+        <input class="inp" id="addUsername" placeholder="请输入用户名" autocomplete="off">
+      </div>
+
+      <!-- 改动点 R06：添加账号新增必填手机号 -->
+      <div class="f-row" id="addPhoneRow" data-diff="add" data-note="R06" data-note-pos="right">
+        <label class="f-label" for="addPhone">
+          <em>*</em>手机号
+          <i class="diff-tag add">新增必填</i>
+        </label>
+        <div class="phone-input-group">
+          <span class="phone-prefix">+86</span>
+          <input id="addPhone" inputmode="tel" maxlength="11" placeholder="请输入11位手机号" autocomplete="off">
+        </div>
+        <div class="f-hint">用于登录短信动态校验；须为有效11位手机号且全局唯一（建号时不发送短信）。</div>
+      </div>
+
+      <div class="f-row">
+        <label class="f-label" for="addPass"><em>*</em>密码</label>
+        <input class="inp" id="addPass" type="password" placeholder="请输入密码" autocomplete="new-password">
+      </div>
+      <div class="f-row">
+        <label class="f-label" for="addPass2"><em>*</em>确认密码</label>
+        <input class="inp" id="addPass2" type="password" placeholder="请输入确认密码" autocomplete="new-password">
+      </div>
+      <div class="f-row">
+        <label class="f-label" for="addRole"><em>*</em>角色</label>
+        <select class="sel" id="addRole">
+          <option value="">请选择角色</option>
+          <option value="管理员">管理员</option>
+          <option value="ceshi-juese">ceshi-juese</option>
+        </select>
+      </div>
+      <div class="f-err" id="addErr" hidden></div>
+    </div>
+    <div class="biz-drawer-foot">
+      <button class="btn primary" type="button" id="btnSubmitAdd">确定</button>
+      <button class="btn" type="button" data-close-biz>取 消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 业务抽屉 2：编辑账号 ================= -->
+<div class="biz-drawer-mask" id="editAccountDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="biz-drawer">
+    <div class="biz-drawer-head">
+      <span id="editTitle">编辑账号</span>
+      <button class="biz-drawer-close" type="button" data-close-biz>×</button>
+    </div>
+    <div class="biz-drawer-body">
+      <div class="f-row">
+        <label class="f-label" for="editUsername"><em>*</em>用户名</label>
+        <input class="inp" id="editUsername" disabled>
+      </div>
+
+      <!-- 改动点 R07：编辑账号统一支持所有账号（含 Administrator / Admin）补录与更换手机号 -->
+      <div class="f-row" id="editPhoneRow" data-diff="add" data-note="R07" data-note-pos="right">
+        <label class="f-label" for="editPhone">
+          <em>*</em>手机号
+          <i class="diff-tag add">新增可补录/换绑</i>
+        </label>
+        <div class="phone-input-group">
+          <span class="phone-prefix">+86</span>
+          <input id="editPhone" inputmode="tel" maxlength="11" placeholder="请输入11位手机号" autocomplete="off">
+        </div>
+        <div class="f-hint" id="editPhoneHint">保存新手机号后，原未过期短信验证码将立即失效，并强制该账号下线重新登录。</div>
+      </div>
+
+      <div class="f-row">
+        <label class="f-label" for="editRole">
+          <em>*</em>角色
+          <span id="editRoleLockNote" class="f-hint" style="margin:0;color:#B45309" hidden>（内置账号角色不可变更，仅支持维护手机号）</span>
+        </label>
+        <select class="sel" id="editRole">
+          <option value="超级管理员" hidden>超级管理员</option>
+          <option value="管理员">管理员</option>
+          <option value="ceshi-juese">ceshi-juese</option>
+        </select>
+      </div>
+      <div class="f-err" id="editErr" hidden></div>
+    </div>
+    <div class="biz-drawer-foot">
+      <button class="btn primary" type="button" id="btnSubmitEdit">确定</button>
+      <button class="btn" type="button" data-close-biz>取 消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 业务抽屉 3：修改密码（保持现状） ================= -->
+<div class="biz-drawer-mask" id="pwdDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="pwdTitle">
+  <div class="biz-drawer">
+    <div class="biz-drawer-head">
+      <span id="pwdTitle">修改密码</span>
+      <button class="biz-drawer-close" type="button" data-close-biz>×</button>
+    </div>
+    <div class="biz-drawer-body">
+      <div class="f-row">
+        <label class="f-label">目标账号</label>
+        <input class="inp" id="pwdUsername" disabled>
+      </div>
+      <div class="f-row">
+        <label class="f-label" for="pwdNew">密码</label>
+        <input class="inp" id="pwdNew" type="password" placeholder="请输入密码">
+      </div>
+      <div class="f-row">
+        <label class="f-label" for="pwdNew2">确认密码</label>
+        <input class="inp" id="pwdNew2" type="password" placeholder="请输入确认密码">
+      </div>
+      <div class="f-err" id="pwdErr" hidden></div>
+    </div>
+    <div class="biz-drawer-foot">
+      <button class="btn primary" type="button" id="btnSubmitPwd">确定</button>
+      <button class="btn" type="button" data-close-biz>取 消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 关于弹窗（还原实测版本信息） ================= -->
+<div class="about-mask" id="aboutModal" hidden role="dialog" aria-modal="true">
+  <div class="about-box">
+    <button class="about-close" type="button" id="closeAbout">×</button>
+    <h3>自动化封装及工程化能力平台</h3>
+    <div class="about-meta">
+      <div>前端版本：v6.8.0_xihaian_2026062201</div>
+      <div>后端版本：v6.8.0_xihaian_2026062501</div>
+      <div>发布日期：2025-11-04 16:53:52</div>
+      <div>版权所有：©2023 山东极视角科技股份有限公司</div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     视图 3：独立需求清单页（由 #proto-spec 自动渲染 + 技术附录）
+     ========================================================= -->
+<section class="docpage" id="view-spec" hidden>
+  <div class="doc-inner">
+    <div id="specDocRoot"></div>
+
+    <!-- 技术接入与验收附录（完整继承统一认证 sms 需求规范，单文件交付闭环） -->
+    <div class="appendix">
+      <h2>技术与交付附录（对齐统一认证平台短信规范）</h2>
+
+      <h3>一、页面状态机对照（与统一认证保持一致）</h3>
+      <div class="ap-grid-2">
+        <div class="ap-card">
+          <h4>登录页交互状态（L1 – L6）</h4>
+          <table class="ap-table">
+            <thead><tr><th style="width:76px">状态</th><th>产品与服务端表现</th></tr></thead>
+            <tbody>
+              <tr><td><b>L1 初始</b></td><td>展示账号、密码、短信验证码与登录按钮；不显示手机号提示；「获取验证码」置灰。</td></tr>
+              <tr><td><b>L2 获取短信</b></td><td>账号与密码均填写后启用；服务端校验账号密码及手机号绑定状态后发送短信（不建会话）。</td></tr>
+              <tr><td><b>L3 已发送</b></td><td>密码下方显示「短信发送至 186****1123」；提示验证码已发送；按钮进入60秒倒计时；修改账号或密码时重置状态。</td></tr>
+              <tr><td><b>L4 未绑定号</b></td><td>识别到未绑定手机号的存量账号时，不发送短信、不建会话，统一提示「该账号未绑定手机号，请联系管理员」。</td></tr>
+              <tr><td><b>L5 登录提交</b></td><td>同页校验账号、密码、<code class="inline">requestId</code> 与短信验证码；错误或过期统一提示「账号、密码或验证码错误」。</td></tr>
+              <tr><td><b>L6 登录成功</b></td><td>建立会话进入首页（<code class="inline">/algo_mall/all</code>），验证码立即失效；超级管理员与管理员不可跳过验证。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ap-card">
+          <h4>后台账号手机号管理规则（统一编辑流程）</h4>
+          <table class="ap-table">
+            <thead><tr><th style="width:92px">账号类别</th><th>编辑权限与表单约束</th></tr></thead>
+            <tbody>
+              <tr><td><b>Administrator<br>（内置超管）</b></td><td>与普通账号共用「编辑账号」抽屉，不单独设流程；仅超级管理员本人可点「编辑」，抽屉内仅「手机号」可改，「用户名 / 角色」保持只读；「修改密码 / 删除」保持禁用。</td></tr>
+              <tr><td><b>Admin<br>（内置管理员）</b></td><td>仅超级管理员可点「编辑」维护手机号（抽屉内「用户名 / 角色」保持只读），「修改密码」可用，「删除」仍禁用。</td></tr>
+              <tr><td><b>普通账号</b></td><td>管理员可通过「添加账号」必填手机号建号，或通过「编辑账号」修改手机号与角色；保存新手机号后旧验证码失效并强制下线旧会话。</td></tr>
+              <tr><td><b>防越权校验</b></td><td>普通管理员视角下内置账号「编辑」置灰，且后端更新接口强校验操作人角色，越权修改 <code class="inline">Administrator</code> 或 <code class="inline">Admin</code> 一律返回 403。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h3>二、互亿无线短信接口规范（复用已验证通道，仅服务端调用）</h3>
+      <div class="ap-card">
+        <p style="margin:0 0 8px;font-size:13px;color:var(--ink-2)">
+          <strong>请求地址：</strong><code class="inline">POST https://api.ihuyi.com/sms/Submit.json</code>　
+          <strong>Content-Type：</strong><code class="inline">application/x-www-form-urlencoded</code>（UTF-8）
+        </p>
+        <table class="ap-table">
+          <thead><tr><th>参数</th><th>说明</th><th>示例 / 约束</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">account</code></td><td>APIID，存放于服务端配置中心/密钥管理，禁止写入前端、Git 或日志</td><td>服务端配置读取</td></tr>
+            <tr><td><code class="inline">password</code></td><td>APIKEY 或动态密码 <code class="inline">md5(account + apiKey + mobile + content + time)</code>（推荐动态密码）</td><td>UTF-8 拼接后 32 位小写 MD5</td></tr>
+            <tr><td><code class="inline">mobile</code></td><td>接收短信的 11 位中国大陆手机号，每次仅提交一个</td><td><code class="inline">186xxxxxxxx</code></td></tr>
+            <tr><td><code class="inline">content</code></td><td>默认模板变量传 6 位数字验证码（最终短信：您的验证码是：【变量】。请不要把验证码泄露给其他人。）</td><td><code class="inline">123456</code></td></tr>
+            <tr><td><code class="inline">templateid</code></td><td>短信模板 ID（沿用当前项目默认模板 ID：<code class="inline">1</code>）</td><td><code class="inline">1</code></td></tr>
+            <tr><td><code class="inline">time</code></td><td>10 位 Unix 时间戳（动态密码方式必填）</td><td><code class="inline">1766399400</code></td></tr>
+          </tbody>
+        </table>
+        <pre class="ap-code">// 响应成功判定：JSON 返回 {"code": 2, "msg": "提交成功", "smsid": "16236437872836"}
+// 常见错误码（405 密钥错 / 4051 余额不足 / 4052 备案IP不符 / 4030 黑名单 / 4085 单日超10条）：
+// → 后端完整记录错误码与 smsid 到告警日志；前端一律统一提示「短信发送失败，请联系管理员」。</pre>
+      </div>
+
+      <h3>三、存量 7 个账号上线冷启动割接方案</h3>
+      <div class="ap-card">
+        <ol class="ap-list">
+          <li><strong>数据库变更：</strong>用户表新增 <code class="inline">mobile VARCHAR(20) NULL</code> 字段，并建立允许空值的唯一索引（保证已绑定手机号全局唯一，同时兼容未补录存量号）。</li>
+          <li><strong>本次部署初始化超管手机号（防全员无法登录）：</strong>本次部署升级执行数据库迁移脚本时，须直接将存量超级管理员账号 <code class="inline">Administrator</code> 的手机号初始化为 <code class="inline">15694439600</code>，避免全员开启短信校验后没有任何账号绑定手机号、导致系统无法登录；其余存量账号（如 <code class="inline">Admin</code>、<code class="inline">ltadmin</code>、<code class="inline">1</code>、<code class="inline">2</code> 等）初始保持 <code class="inline">NULL</code>。</li>
+          <li><strong>上线后补录：</strong>部署完成后，由 <code class="inline">Administrator</code> 使用 <code class="inline">15694439600</code> 接收短信二次验证登录后台，进入「管理中心 &gt; 用户管理 &gt; 账户管理」，通过「编辑」为其余需要使用的存量账号补录手机号；不再使用的测试号直接删除或保持未绑定（登录时自动拦截）。</li>
+          <li><strong>极端应急预案：</strong>若出现所有超级管理员手机号全部停机/遗失，通过服务端运维审批工单更新数据库绑定手机号并留存审计记录，<strong>前端与接口绝不提供“跳过短信”后门</strong>。</li>
+        </ol>
+      </div>
+
+      <h3>四、研发必做与测试验收清单</h3>
+      <div class="ap-grid-2">
+        <div class="ap-card">
+          <h4>研发必须完成</h4>
+          <ul class="ap-list">
+            <li>登录短信验证码使用独立场景标识 <code class="inline">login_sms</code>，由服务端随机生成 6 位数字，禁止前端生成或校验。</li>
+            <li>Redis 存储验证码哈希值、5 分钟过期、60 秒发送冷却与单码最多 5 次错误计数，校验成功后立即销毁。</li>
+            <li>登录「获取验证码」接口校验账号密码后仅返回 <code class="inline">requestId</code> 与脱敏手机号，<strong>不签发登录 Token/Cookie</strong>。</li>
+            <li>统一编辑接口按角色分级鉴权：<code class="inline">Administrator</code> / <code class="inline">Admin</code> 仅允许超级管理员修改手机号且锁定角色不可变，普通管理员越权调用直接返回 403；修改他人手机号后立即吊销其活跃会话。</li>
+            <li>关键安全事件全量写入后台审计日志（发送、验码成败、账号绑定/修改手机号、登录成败），日志脱敏手机号且不记明文验证码。</li>
+          </ul>
+        </div>
+        <div class="ap-card">
+          <h4>测试验收必须覆盖</h4>
+          <ul class="ap-list">
+            <li>已绑定账号输入正确账号+密码+短信码同页登录成功；错误/过期/已用/输错5次验证码均阻断登录。</li>
+            <li>密码错误时不触发短信发送；未获取验证码直接抓包调用登录接口无法建立会话。</li>
+            <li>未绑定手机号的存量账号点击获取验证码，不发短信并提示「该账号未绑定手机号，请联系管理员」。</li>
+            <li><code class="inline">Administrator</code> 与 <code class="inline">Admin</code> 登录均强制短信二次验证，无法跳过；本次升级部署后，存量 <code class="inline">Administrator</code> 账号默认已绑定 <code class="inline">15694439600</code> 并可直接收码登录，超管可在列表直接点「编辑」维护自身及 <code class="inline">Admin</code> 手机号（角色保持只读不可变）。</li>
+            <li>普通管理员无法通过界面或直接调接口篡改 <code class="inline">Administrator</code> 与 <code class="inline">Admin</code> 的手机号。</li>
+            <li>前端打包产物、浏览器网络请求及后台日志中均不存在 APIID、APIKEY 与明文验证码。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 原生右侧需求抽屉 ================= -->
+<dialog class="spec-drawer" id="specDrawer" aria-labelledby="drawerTitle"></dialog>
+
+<!-- ================= 底部悬浮深色工具条 ================= -->
+<div class="proto-bar" role="navigation" aria-label="原型导航与模式切换">
+  <span class="proto-label">原型</span>
+  <button class="proto-btn active" data-view="login" type="button">登录页</button>
+  <button class="proto-btn" data-view="account" type="button">账户管理</button>
+  <span class="proto-sep"></span>
+  <button class="proto-btn" data-view="spec" type="button">需求清单 <span id="specCountBadge"></span></button>
+  <span class="proto-sep"></span>
+  <button class="proto-btn mode-on" id="modeToggle" type="button" aria-pressed="true">评审态</button>
+  <span class="proto-hint">点红标看改动</span>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- =========================================================
+     单一数据源（Single Source of Truth）
+     所有红标角标、右侧抽屉、独立需求清单页均由此 JSON 自动驱动
+     ========================================================= -->
+<script type="application/json" id="proto-spec">
+{
+  "meta": {
+    "kicker": "需求清单 · 独立账号体系短信二次验证改造",
+    "title": "自动化封装及工程化能力平台 · 短信动态校验改造",
+    "summary": "基于实测系统（idaiaesp.qdxgysy.com:8081）现状，补齐独立账号体系缺失的手机号全生命周期管理，并在登录页接入与统一认证平台一致的「同页双因子」短信校验体验。点击编号可直达原型对应位置，点击整行展开完整规则与验收标准。",
+    "version": "v1.1",
+    "updated": "2026-12-23",
+    "baseline": [
+      { "label": "改造系统", "value": "自动化封装及工程化能力平台（独立账号体系）" },
+      { "label": "体验基准", "value": "与统一认证平台保持一致（同页双因子登录）" },
+      { "label": "短信通道", "value": "复用互亿无线 Submit.json（服务端托管密钥）" },
+      { "label": "存量策略", "value": "部署时将 Administrator 手机号置为 15694439600，其余未绑定号拦截" }
+    ],
+    "nonGoals": [
+      "系统现为纯后台开户模式（原登录页无注册/忘记密码），本次不新增自助注册与短信找回密码入口。",
+      "不额外新增右上角「个人中心 / 账号安全」等独立换绑流程，包含 Administrator、Admin 在内的全部账号统一走「账户管理 > 编辑」维护手机号，保持流程极简。",
+      "不做“首次登录由用户自行输入手机号绑定”，防止攻击者利用历史弱口令抢绑手机号接管账号，并与统一认证平台“未绑定联系管理员”策略保持一致。",
+      "不在系统设置页暴露短信通道 APIID / APIKEY 配置界面，密钥严格由后端配置中心或密钥管理系统托管；不提供任何前端免短信登录开关。"
+    ]
+  },
+  "groups": ["登录页改造", "账户管理改造", "短信通道、安全与割接"],
+  "notes": [
+    {
+      "id": "R01",
+      "no": "01",
+      "group": "登录页改造",
+      "view": "login",
+      "type": "新增",
+      "title": "登录卡片新增脱敏手机号提示区",
+      "loc": "登录页 / 密码框下方",
+      "priority": "P0",
+      "before": "登录页无手机号概念，密码框下方直接为「登录」按钮。",
+      "after": "密码框下方新增脱敏手机号提示条；初始态隐藏，获取短信成功后展示「短信发送至 186****1123」。",
+      "rules": [
+        "初始进入登录页（L1）不展示手机号提示，避免界面冗余或信息泄露。",
+        "仅当服务端校验账号密码通过并成功触发短信发送（L3）后展示脱敏手机号（保留前3位与后4位）。",
+        "用户修改账号或密码输入框内容时，立即清空脱敏提示条并重置已发送状态，防止张冠李戴。"
+      ],
+      "accept": [
+        "已绑定账号点击「获取验证码」成功后，页面展示脱敏手机号且不暴露完整号码。",
+        "修改用户名或密码后，脱敏提示立即消失。"
+      ]
+    },
+    {
+      "id": "R02",
+      "no": "02",
+      "group": "登录页改造",
+      "view": "login",
+      "type": "新增",
+      "title": "新增同页短信验证码输入与获取按钮",
+      "loc": "登录页 / 登录表单",
+      "priority": "P0",
+      "before": "登录表单仅有「账号」「密码」两项，无任何验证码。",
+      "after": "同页新增「* 短信验证码」6位数字输入框与右侧「获取验证码」按钮，交互逻辑与统一认证平台保持一致。",
+      "rules": [
+        "初始状态下「获取验证码」按钮置灰；账号与密码均非空后才启用。",
+        "点击后调用本系统后端发送接口：先校验账号密码、再校验是否绑定手机号、再校验频控，最后调用互亿无线发码；此时不建立登录会话。",
+        "发送成功后进入 60 秒倒计时（60秒后重试），验证码 5 分钟内有效。",
+        "账号密码正确但未绑定手机号（存量账号）时，不发短信，统一提示「该账号未绑定手机号，请联系管理员」。",
+        "账号或密码错误时，不发短信，统一提示「账号、密码或验证码错误」（不暴露账号是否存在）；短信供应商失败统一提示「短信发送失败，请联系管理员」。"
+      ],
+      "accept": [
+        "账号密码为空时按钮不可点击；密码错误时不触发短信发送。",
+        "未绑定手机号的存量账号点击获取验证码，明确提示「该账号未绑定手机号，请联系管理员」。",
+        "发送成功后 60 秒内按钮禁用，不可通过刷新或连点绕过频控。"
+      ]
+    },
+    {
+      "id": "R03",
+      "no": "03",
+      "group": "登录页改造",
+      "view": "login",
+      "type": "修改",
+      "title": "登录提交升级为账号+密码+短信码一次性校验",
+      "loc": "登录页 / 登录按钮",
+      "priority": "P0",
+      "before": "点击「登录」仅校验账号与密码即可建立会话进入平台。",
+      "after": "点击「登录」同时提交账号、密码、requestId 与 6 位短信验证码，全部校验通过后才建立登录会话。",
+      "rules": [
+        "不弹出独立二次验证页面，保持同页填写、一次点击完成登录。",
+        "未获取验证码、验证码错误、超时（>5分钟）或已使用，均拒绝建立会话。",
+        "单个验证码最多允许输错 5 次，超过后立即失效，需重新获取。",
+        "超级管理员（Administrator）与管理员（Admin）账号同样强制短信二次验证，不允许跳过。"
+      ],
+      "accept": [
+        "正确账号+密码+有效短信码一次点击登录成功，随后重放同一验证码被拒绝。",
+        "同一验证码连续输错 5 次后失效，第 6 次即便输入正确码也必须重新获取。"
+      ]
+    },
+    {
+      "id": "R04",
+      "no": "04",
+      "group": "账户管理改造",
+      "view": "account",
+      "type": "新增",
+      "title": "账户列表新增「手机号」列（脱敏与未绑定警示）",
+      "loc": "管理中心 > 用户管理 > 账户管理列表",
+      "priority": "P0",
+      "before": "账户管理列表仅有「用户名」「角色」「最后登录时间」「操作」4 列，无法查看账号是否绑定手机。",
+      "after": "在「角色」与「最后登录时间」之间新增「手机号」列：已绑定展示脱敏号码（186****1123），未绑定存量号展示橙色「未绑定」标签。",
+      "rules": [
+        "列表严格脱敏展示手机号（前3后4），防止后台列表截屏或导出导致个人隐私泄露。",
+        "存量未绑定手机号的账号高亮显示「未绑定」状态标签，便于管理员快速排查待补录账号。"
+      ],
+      "accept": [
+        "已绑定账号在列表显示脱敏手机号，接口列表返回亦须脱敏。",
+        "未绑定存量账号清晰展示「未绑定」标签。"
+      ]
+    },
+    {
+      "id": "R05",
+      "no": "05",
+      "group": "账户管理改造",
+      "view": "account",
+      "type": "新增",
+      "title": "存量未绑定账号顶部提醒条",
+      "loc": "账户管理列表 / 工具栏上方",
+      "priority": "P1",
+      "before": "列表无存量账号治理提示。",
+      "after": "当系统存在未绑定手机号的账号时，自动在工具栏上方展示琥珀色提醒条并动态统计未绑定数量，全部补录完成后自动隐藏。",
+      "rules": [
+        "提醒文案明确告知「未绑定手机号将无法通过短信验证登录」，引导管理员通过行内「编辑」补录。",
+        "当未绑定数量降为 0 时自动不展示该提醒条，保持页面清爽。"
+      ]
+    },
+    {
+      "id": "R06",
+      "no": "06",
+      "group": "账户管理改造",
+      "view": "account",
+      "overlay": "addAccountDrawer",
+      "type": "新增",
+      "title": "「添加账号」抽屉新增必填「手机号」字段",
+      "loc": "账户管理 / 添加账号右侧抽屉",
+      "priority": "P0",
+      "before": "添加账号仅需填写用户名、密码、确认密码、角色，新建账号天然没有手机号。",
+      "after": "在用户名下方新增必填项「* 手机号」（+86 前缀），支持 11 位格式与全局唯一性校验，禁止新建无手机号账号。",
+      "rules": [
+        "格式校验：必须为 11 位中国大陆手机号（^1[3-9]\\d{9}$）。",
+        "唯一性校验：默认一个手机号仅允许绑定一个账号（确保等保审计溯源到自然人）；若重复则提示「该手机号已被其他账号绑定」。",
+        "管理员建号录入手机号时无需发送验证短信，降低后台批量开户成本；该用户首次登录时即通过此手机号收码登录。"
+      ],
+      "accept": [
+        "不填手机号、格式错误或输入已被占用的手机号时均阻断创建并给出明确提示。",
+        "合法填写后创建成功，新账号立即在列表中显示脱敏手机号且可直接用于短信登录。"
+      ]
+    },
+    {
+      "id": "R07",
+      "no": "07",
+      "group": "账户管理改造",
+      "view": "account",
+      "overlay": "editAccountDrawer",
+      "type": "新增",
+      "title": "「编辑账号」抽屉统一支持所有账号补录与更换手机号",
+      "loc": "账户管理 / 编辑账号右侧抽屉",
+      "priority": "P0",
+      "before": "编辑账号仅包含只读「用户名」与可改「角色」，无法为存量账号（含内置超管与管理员）补录或换绑手机号。",
+      "after": "编辑账号抽屉新增必填「* 手机号」字段，包含 Administrator、Admin 及普通账号统一通过此抽屉维护手机号，不设额外单独流程。",
+      "rules": [
+        "普通账号打开编辑抽屉时，可修改「手机号」与「角色」，「用户名」保持只读。",
+        "内置账号（Administrator、Admin）打开同一编辑抽屉时，仅放开「手机号」编辑，「用户名」与「角色」均保持置灰只读（延续原有内置角色保护）。",
+        "提交保存新手机号时须校验 11 位格式及全局唯一性；编辑 Administrator 时在手机号下方展示核对提醒，避免误填号码导致下次无法接收短信。",
+        "安全联动：手机号变更保存后，服务端立即使该账号未过期短信验证码失效；若修改的是其他账号手机号，同时强制注销该账号现有在线会话，并写入审计日志。"
+      ],
+      "accept": [
+        "Administrator 与 Admin 点击「编辑」均直接打开统一编辑抽屉并可修改手机号，用户名和角色不可篡改。",
+        "管理员为未绑定存量号（如 ltadmin）补录手机号后，该账号立即可以接收短信登录。",
+        "管理员修改某在线账号的手机号后，原会话失效且旧验证码不可再用。"
+      ]
+    },
+    {
+      "id": "R08",
+      "no": "08",
+      "group": "账户管理改造",
+      "view": "account",
+      "type": "修改",
+      "title": "列表操作列解锁内置账号「编辑」入口（保留角色保护与防越权）",
+      "loc": "账户管理列表 / 操作列",
+      "priority": "P0",
+      "before": "内置 Administrator 的编辑/改密/删除全禁，内置 Admin 的编辑/删除禁用；导致内置账号无法在前端维护手机号。",
+      "after": "解锁超级管理员视角下 Administrator 与 Admin 行的「编辑」按钮（复用统一编辑抽屉改手机号），其余原有禁用项与防越权规则保持不变。",
+      "rules": [
+        "超级管理员（Administrator）登录时：Administrator 行的「编辑」解锁可用（「修改密码」「删除」保持禁用），Admin 行的「编辑」解锁可用（「修改密码」可用、「删除」保持禁用）。",
+        "普通管理员登录时：Administrator 与 Admin 行的「编辑」仍置灰禁用，且后端更新接口强校验操作人角色，普通管理员越权修改内置账号直接返回 403，防止篡改超管手机号接管系统。",
+        "普通账号行：管理员可正常「编辑」「修改密码」「删除」。"
+      ],
+      "accept": [
+        "使用 Administrator 登录时，列表首行 Administrator 与次行 Admin 的「编辑」均可直接点击修改手机号。",
+        "使用普通管理员视角查看列表时，Administrator 与 Admin 的「编辑」均不可点击，且直接调接口返回 403。"
+      ]
+    },
+    {
+      "id": "R09",
+      "no": null,
+      "group": "短信通道、安全与割接",
+      "view": null,
+      "type": "新增",
+      "owner": "后端",
+      "priority": "P0",
+      "title": "复用互亿无线短信接口与密钥安全托管",
+      "before": "独立账号体系未对接任何短信服务。",
+      "after": "服务端复用统一认证已采购的互亿无线 Submit.json 接口（默认模板 ID=1，推荐动态密码 MD5），密钥由后端配置中心托管。",
+      "rules": [
+        "account（APIID）、APIKEY、动态密码与明文验证码严禁出现在前端页面、JS、浏览器请求或普通日志中。",
+        "供应商返回的余额不足（4051）、IP 备案不符（4052）、黑名单（4030）、单日超限（4085）等错误码仅记入后端告警日志，前端统一提示「短信发送失败，请联系管理员」。"
+      ]
+    },
+    {
+      "id": "R10",
+      "no": null,
+      "group": "短信通道、安全与割接",
+      "view": null,
+      "type": "新增",
+      "owner": "后端",
+      "priority": "P0",
+      "title": "通用验证码安全、频控与审计日志规则",
+      "before": "无短信频控与双因子审计日志。",
+      "after": "完整落地 6 位随机码、5 分钟有效期、60 秒冷却、单码最多错 5 次、多维度频控与安全审计日志。",
+      "rules": [
+        "登录短信验证码使用独立场景标识 login_sms，单次使用，校验通过立即销毁。",
+        "按手机号、账号、设备、IP 多维度限流；同一手机号 60 秒内禁止重发，单日触发阈值自动限流并告警。",
+        "以 requestId 绑定一次验证会话，防止刷新、重复点击或并发请求绕过校验。",
+        "审计日志至少记录：操作时间、操作人/目标账号、客户端 IP、事件类型（发送/验码/账号绑定及改绑手机号/登录）、脱敏手机号、结果与失败原因。"
+      ]
+    },
+    {
+      "id": "R11",
+      "no": null,
+      "group": "短信通道、安全与割接",
+      "view": null,
+      "type": "新增",
+      "owner": "运维 / 后端",
+      "priority": "P0",
+      "title": "存量 7 个账号上线冷启动与应急预案",
+      "before": "线上实测 7 个存量账号（含 Administrator）均无手机号，更新上线后若全部未绑定将导致没有任何账号能登录系统。",
+      "after": "本次部署升级时，数据库迁移脚本须将存量账号 Administrator 的手机号初始化改为 15694439600，避免更新后无可用登录账号；其余未绑定存量账号登录时严格拦截，上线后由超管补录。",
+      "rules": [
+        "数据库新增 mobile 字段（可空 + 非空唯一索引），本次部署执行迁移脚本时，直接将存量账号 Administrator 的手机号更新为 15694439600。",
+        "部署完成后由 Administrator 使用 15694439600 接收短信登录后台，通过「账户管理 > 编辑」为其余仍需使用的存量账号补录手机号；不再使用的测试号（如 1 / 2）直接清理或保持未绑定（即无法登录）。",
+        "如遇极端情况超管手机号失效，仅通过运维数据库审批工单变更，系统不保留任何“免短信登录”后门。"
+      ],
+      "accept": [
+        "本次部署完成后，数据库存量账号 Administrator 的 mobile 已初始化为 15694439600。",
+        "Administrator 在登录页获取验证码时展示「短信发送至 156****9600」并可正常完成短信验证登录。"
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(() => {
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const SPEC = JSON.parse($('#proto-spec').textContent);
+  const NOTE_MAP = Object.fromEntries(SPEC.notes.map((n) => [n.id, n]));
+  const TYPE_CLASS = { '新增': 'add', '修改': 'mod', '删除': 'del', '隐藏': 'del', '保持': 'keep' };
+  const PHONE_RE = /^1[3-9]\d{9}$/;
+  const DEMO_CODE = '123456';
+
+  const maskPhone = (p) => (p && PHONE_RE.test(p) ? `${p.slice(0, 3)}****${p.slice(7)}` : '');
+
+  /* ================= 模拟真实探测到的 7 个存量账号数据 ================= */
+  let accounts = [
+    { id: 1, username: 'Administrator', role: '超级管理员', builtin: 'super', phone: '15694439600', lastLogin: '2026-12-22 18:53:06' },
+    { id: 2, username: 'Admin', role: '管理员', builtin: 'admin', phone: '13800138001', lastLogin: '2026-12-18 12:17:32' },
+    { id: 3, username: 'GYSYSWGS', role: '管理员', builtin: null, phone: '13911112222', lastLogin: '2026-12-10 09:42:15' },
+    { id: 4, username: 'GYSYXXZX', role: '管理员', builtin: null, phone: '13722223333', lastLogin: '2026-11-28 15:18:04' },
+    { id: 5, username: 'ltadmin', role: '管理员', builtin: null, phone: '', lastLogin: '2025-10-14 11:05:49' },
+    { id: 6, username: '2', role: '管理员', builtin: null, phone: '', lastLogin: '2024-06-12 16:20:11' },
+    { id: 7, username: '1', role: 'ceshi-juese', builtin: null, phone: '', lastLogin: '2024-03-06 10:19:40' }
+  ];
+
+  // 当前登录视角（供演示防越权规则：super = Administrator，normal = GYSYSWGS）
+  let currentActor = 'Administrator';
+  let simulateSmsFail = false;
+
+  /* ================= Toast ================= */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+  }
+
+  /* ================= 视图路由 ================= */
+  function closeAllBizOverlays() {
+    ['addAccountDrawer', 'editAccountDrawer', 'pwdDrawer', 'aboutModal'].forEach((id) => {
+      $('#' + id).hidden = true;
+    });
+    $('#userDropdown').hidden = true;
+    $('#btnUserMenu').setAttribute('aria-expanded', 'false');
+  }
+
+  function go(key, updateHash = true) {
+    if (!['login', 'account', 'spec'].includes(key)) key = 'login';
+    closeAllBizOverlays();
+    $('#view-login').hidden = key !== 'login';
+    $('#app-shell').hidden = key !== 'account';
+    $('#view-spec').hidden = key !== 'spec';
+    if (key === 'account') {
+      switchTab('account');
+      renderAccounts();
+    }
+    $$('.proto-btn[data-view]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === key);
+    });
+    if (updateHash) history.replaceState(null, '', '#' + key);
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= 评审态 / 纯净态切换 ================= */
+  function setCleanMode(isClean) {
+    document.body.classList.toggle('mode-clean', isClean);
+    const btn = $('#modeToggle');
+    btn.classList.toggle('mode-on', !isClean);
+    btn.setAttribute('aria-pressed', String(!isClean));
+    btn.textContent = isClean ? '纯净态' : '评审态';
+  }
+  $('#modeToggle').addEventListener('click', () => {
+    setCleanMode(!document.body.classList.contains('mode-clean'));
+  });
+
+  /* ================= 角标初始化 ================= */
+  function initAnnotations() {
+    $$('[data-note]').forEach((el) => {
+      if (el.dataset.noteReady === '1') return;
+      const n = NOTE_MAP[el.dataset.note];
+      if (!n) return;
+      el.dataset.noteReady = '1';
+      el.classList.add('annot-host');
+      const badge = document.createElement('button');
+      badge.type = 'button';
+      const pos = el.dataset.notePos || '';
+      badge.className = 'annot-badge' +
+        (pos === 'right' ? ' right' : '') +
+        (pos === 'inline' ? ' inline' : '');
+      badge.textContent = n.no || n.id;
+      badge.title = `${n.no || n.id} · ${n.title}`;
+      badge.setAttribute('aria-label', `查看需求 ${n.no || n.id} ${n.title}`);
+      badge.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openNote(n.id);
+      });
+      el.appendChild(badge);
+    });
+  }
+
+  /* ================= 原生 <dialog> 右侧需求抽屉 ================= */
+  const specDrawer = $('#specDrawer');
+  function openNote(id) {
+    const n = NOTE_MAP[id];
+    if (!n) return;
+    const order = SPEC.notes.map((x) => x.id);
+    const idx = order.indexOf(id);
+    const prev = order[(idx - 1 + order.length) % order.length];
+    const next = order[(idx + 1) % order.length];
+
+    const metaChips = [
+      n.loc && `<span class="meta-pill">位置：${esc(n.loc)}</span>`,
+      n.priority && `<span class="meta-pill">优先级：${esc(n.priority)}</span>`,
+      n.owner && `<span class="meta-pill">负责：${esc(n.owner)}</span>`
+    ].filter(Boolean).join('');
+
+    const blocks = [];
+    if (n.before) {
+      blocks.push(`<div class="ba-box old"><span class="ba-lab">改前</span><div>${esc(n.before)}</div></div>`);
+    }
+    if (n.after) {
+      blocks.push(`<div class="ba-box ${n.type === '新增' ? 'add' : 'new'}"><span class="ba-lab">${n.type === '新增' ? '新增内容' : '改后'}</span><div>${esc(n.after)}</div></div>`);
+    }
+    const rulesHtml = (n.rules && n.rules.length)
+      ? `<div class="drawer-sec"><h4>关键规则</h4><ol>${n.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ol></div>`
+      : '';
+    const acceptHtml = (n.accept && n.accept.length)
+      ? `<div class="drawer-sec"><h4>验收标准</h4><ul class="check-list">${n.accept.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>`
+      : '';
+    const locateBtn = n.view
+      ? `<button class="btn primary" type="button" data-locate="${esc(n.id)}">定位到原型</button>`
+      : `<button class="btn" type="button" disabled>非页面规则</button>`;
+
+    specDrawer.innerHTML =
+      `<div class="drawer-head">` +
+        `<div class="drawer-num">${esc(n.no || n.id)}</div>` +
+        `<div>` +
+          `<div class="drawer-kicker">${esc(n.group)} · ${esc(n.type)}</div>` +
+          `<h3 id="drawerTitle">${esc(n.title)}</h3>` +
+        `</div>` +
+        `<button class="drawer-close" type="button" data-close-drawer aria-label="关闭">×</button>` +
+      `</div>` +
+      `<div class="drawer-body">` +
+        (metaChips ? `<div class="meta-row">${metaChips}</div>` : '') +
+        `<div class="ba-stack">${blocks.join('')}</div>` +
+        rulesHtml + acceptHtml +
+      `</div>` +
+      `<div class="drawer-foot">` +
+        `<div class="drawer-nav">` +
+          `<button class="btn" type="button" data-prev="${esc(prev)}">上一条</button>` +
+          `<button class="btn" type="button" data-next="${esc(next)}">下一条</button>` +
+        `</div>` +
+        locateBtn +
+      `</div>`;
+
+    if (!specDrawer.open) specDrawer.showModal();
+  }
+
+  function closeSpecDrawer() {
+    if (specDrawer.open) specDrawer.close();
+  }
+
+  /* ================= 业务抽屉打开钩子（供需求自动定位） ================= */
+  let editingAccountId = null;
+  function openAddAccountDrawer() {
+    closeAllBizOverlays();
+    $('#addUsername').value = '';
+    $('#addPhone').value = '';
+    $('#addPass').value = '';
+    $('#addPass2').value = '';
+    $('#addRole').value = '';
+    $('#addErr').hidden = true;
+    $('#addAccountDrawer').hidden = false;
+  }
+
+  function openEditAccountDrawer(accId) {
+    closeAllBizOverlays();
+    const acc = accounts.find((a) => a.id === accId) || accounts.find((a) => a.username === 'ltadmin') || accounts[0];
+    if (!acc) return;
+    editingAccountId = acc.id;
+    const isBuiltIn = Boolean(acc.builtin);
+    $('#editUsername').value = acc.username;
+    $('#editPhone').value = acc.phone || '';
+    $('#editRole').value = acc.role;
+    $('#editRole').disabled = isBuiltIn;
+    $('#editRoleLockNote').hidden = !isBuiltIn;
+    $('#editPhoneHint').textContent = acc.builtin === 'super'
+      ? '修改超级管理员手机号时请务必核对号码准确，避免误填导致下次无法接收登录短信；保存后原未过期验证码将立即失效。'
+      : '保存新手机号后，原未过期短信验证码将立即失效，并强制该账号下线重新登录。';
+    $('#editErr').hidden = true;
+    $('#editAccountDrawer').hidden = false;
+  }
+
+  function openPwdDrawer(accId) {
+    closeAllBizOverlays();
+    const acc = accounts.find((a) => a.id === accId);
+    if (!acc) return;
+    $('#pwdUsername').value = acc.username;
+    $('#pwdNew').value = '';
+    $('#pwdNew2').value = '';
+    $('#pwdErr').hidden = true;
+    $('#pwdDrawer').hidden = false;
+  }
+
+  const OVERLAY_HOOKS = {
+    addAccountDrawer: openAddAccountDrawer,
+    editAccountDrawer: () => openEditAccountDrawer(1) // 默认打开 Administrator 直观展示内置账号统一编辑效果
+  };
+
+  function locateNote(id, silent = false) {
+    const n = NOTE_MAP[id];
+    if (!n || !n.view) return;
+    closeSpecDrawer();
+    setCleanMode(false);
+    go(n.view, !silent);
+    if (n.overlay && OVERLAY_HOOKS[n.overlay]) OVERLAY_HOOKS[n.overlay]();
+    setTimeout(() => {
+      const scope = (n.overlay && $('#' + n.overlay)) || document;
+      const el = scope.querySelector(`[data-note="${id}"]`) || document.querySelector(`[data-note="${id}"]`);
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.remove('annot-flash');
+      void el.offsetWidth;
+      el.classList.add('annot-flash');
+      setTimeout(() => el.classList.remove('annot-flash'), 1900);
+      if (silent) toast(`已定位到 ${n.no || n.id} · ${n.title}`);
+    }, 120);
+  }
+
+  specDrawer.addEventListener('click', (e) => {
+    if (e.target === specDrawer) { closeSpecDrawer(); return; }
+    const hit = e.target.closest('[data-close-drawer],[data-prev],[data-next],[data-locate]');
+    if (!hit) return;
+    if (hit.hasAttribute('data-close-drawer')) closeSpecDrawer();
+    else if (hit.dataset.prev) openNote(hit.dataset.prev);
+    else if (hit.dataset.next) openNote(hit.dataset.next);
+    else if (hit.dataset.locate) locateNote(hit.dataset.locate);
+  });
+
+  /* ================= 登录页交互逻辑（严格复现 L1 – L6） ================= */
+  const loginUser = $('#loginUser');
+  const loginPass = $('#loginPass');
+  const loginSmsCode = $('#loginSmsCode');
+  const btnLoginSendSms = $('#btnLoginSendSms');
+  const loginPhoneMask = $('#loginPhoneMask');
+  const loginStatus = $('#loginStatus');
+  let loginSmsSent = false;
+  let loginFailCount = 0;
+  let loginTimer = null;
+  let loginCountdown = 0;
+
+  function setLoginStatus(msg, type = '') {
+    loginStatus.textContent = msg;
+    loginStatus.className = 'lf-status' + (type ? ' ' + type : '');
+  }
+
+  function resetLoginSmsState() {
+    loginSmsSent = false;
+    loginFailCount = 0;
+    loginPhoneMask.textContent = '[发送后显示] 短信发送至 156****9600';
+    loginPhoneMask.classList.add('is-preview');
+    updateLoginSendBtn();
+  }
+
+  function updateLoginSendBtn() {
+    btnLoginSendSms.disabled = !loginUser.value.trim() || !loginPass.value.trim() || loginCountdown > 0;
+  }
+
+  function startCountdown(btn, setCount, onDone) {
+    let left = 60;
+    setCount(left);
+    btn.disabled = true;
+    btn.textContent = `${left}秒后重试`;
+    const timer = setInterval(() => {
+      left -= 1;
+      setCount(left);
+      btn.textContent = left > 0 ? `${left}秒后重试` : '获取验证码';
+      if (left <= 0) {
+        clearInterval(timer);
+        onDone();
+      }
+    }, 1000);
+    return timer;
+  }
+
+  $('#toggleLoginPass').addEventListener('click', (e) => {
+    const isText = loginPass.type === 'text';
+    loginPass.type = isText ? 'password' : 'text';
+    e.target.textContent = isText ? '显示' : '隐藏';
+  });
+
+  [loginUser, loginPass].forEach((inp) => {
+    inp.addEventListener('input', () => {
+      resetLoginSmsState();
+      setLoginStatus('');
+    });
+  });
+
+  btnLoginSendSms.addEventListener('click', () => {
+    const uname = loginUser.value.trim();
+    const pwd = loginPass.value.trim();
+    if (!uname || !pwd) return setLoginStatus('请先填写账号和密码。', 'err');
+
+    const acc = accounts.find((a) => a.username.toLowerCase() === uname.toLowerCase());
+    if (!acc) {
+      return setLoginStatus('账号、密码或验证码错误。', 'err');
+    }
+    if (!acc.phone) {
+      resetLoginSmsState();
+      return setLoginStatus('该账号未绑定手机号，请联系管理员。', 'err');
+    }
+    if (simulateSmsFail) {
+      resetLoginSmsState();
+      return setLoginStatus('短信发送失败，请联系管理员。', 'err');
+    }
+
+    loginSmsSent = true;
+    loginFailCount = 0;
+    loginPhoneMask.textContent = `短信发送至 ${maskPhone(acc.phone)}`;
+    loginPhoneMask.classList.remove('is-preview');
+    setLoginStatus(`验证码已发送，5分钟内有效（原型演示码：${DEMO_CODE}）。`, 'ok');
+    clearInterval(loginTimer);
+    loginTimer = startCountdown(btnLoginSendSms, (v) => { loginCountdown = v; }, updateLoginSendBtn);
+  });
+
+  $('#loginForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const uname = loginUser.value.trim();
+    const pwd = loginPass.value.trim();
+    const code = loginSmsCode.value.trim();
+    if (!uname || !pwd) return setLoginStatus('请填写账号和密码。', 'err');
+
+    const acc = accounts.find((a) => a.username.toLowerCase() === uname.toLowerCase());
+    if (!acc) return setLoginStatus('账号、密码或验证码错误。', 'err');
+    if (!acc.phone) return setLoginStatus('该账号未绑定手机号，请联系管理员。', 'err');
+    if (!loginSmsSent) return setLoginStatus('请先获取短信验证码。', 'err');
+    if (!code) return setLoginStatus('请输入6位短信验证码。', 'err');
+
+    if (code !== DEMO_CODE) {
+      loginFailCount += 1;
+      if (loginFailCount >= 5) {
+        loginSmsSent = false;
+        loginSmsCode.value = '';
+        return setLoginStatus('验证码错误次数已达5次，当前验证码已失效，请重新获取。', 'err');
+      }
+      return setLoginStatus(`账号、密码或验证码错误（还可重试 ${5 - loginFailCount} 次）。`, 'err');
+    }
+
+    // 登录成功
+    currentActor = acc.username === 'Administrator' ? 'Administrator' : 'GYSYSWGS';
+    $('#currentUserName').textContent = acc.username;
+    setLoginStatus('校验通过，正在进入平台...', 'ok');
+    setTimeout(() => {
+      loginSmsCode.value = '';
+      resetLoginSmsState();
+      setLoginStatus('');
+      go('account');
+      toast(`已通过短信二次验证登录（${acc.username}）`);
+    }, 450);
+  });
+
+  // 登录页原型演示按钮
+  $('#demoLoginBound').addEventListener('click', () => {
+    loginUser.value = 'Administrator';
+    loginPass.value = 'Demo@123456';
+    loginSmsCode.value = '';
+    resetLoginSmsState();
+    setLoginStatus('已填充已绑定账号，请点击右侧「获取验证码」体验 L2 → L3 → L6 流程。', 'ok');
+  });
+  $('#demoLoginUnbound').addEventListener('click', () => {
+    loginUser.value = 'ltadmin';
+    loginPass.value = 'Demo123456';
+    loginSmsCode.value = '';
+    resetLoginSmsState();
+    const acc = accounts.find((a) => a.username === 'ltadmin');
+    if (acc && acc.phone) {
+      setLoginStatus(`提示：你已在账户管理中为 ltadmin 补录了 ${maskPhone(acc.phone)}，现在可直接正常发码登录！`, 'ok');
+    } else {
+      setLoginStatus('已填充未绑定存量号，点击「获取验证码」将触发 L4 拦截提示。');
+    }
+  });
+  $('#demoSmsFail').addEventListener('click', (e) => {
+    simulateSmsFail = !simulateSmsFail;
+    e.target.classList.toggle('is-on', simulateSmsFail);
+    e.target.textContent = `模拟短信通道失败：${simulateSmsFail ? '开' : '关'}`;
+  });
+
+  /* ================= 后台账户管理渲染与交互 ================= */
+  function switchTab(tab) {
+    $$('.tab-btn[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    $('#tab-role').hidden = tab !== 'role';
+    $('#tab-account').hidden = tab !== 'account';
+  }
+  $$('.tab-btn[data-tab]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function renderRoles() {
+    const counts = {
+      '超级管理员': accounts.filter((a) => a.role === '超级管理员').length,
+      '管理员': accounts.filter((a) => a.role === '管理员').length,
+      'ceshi-juese': accounts.filter((a) => a.role === 'ceshi-juese').length
+    };
+    const rows = [
+      { name: '超级管理员', time: '2023-06-19 17:35:19', editable: false },
+      { name: '管理员', time: '2023-06-19 17:35:19', editable: false },
+      { name: 'ceshi-juese', time: '2024-03-06 10:16:14', editable: true }
+    ];
+    $('#roleRows').innerHTML = rows.map((r) =>
+      `<tr>` +
+        `<td>${esc(r.name)}</td>` +
+        `<td>${counts[r.name] ?? 0}</td>` +
+        `<td>${esc(r.time)}</td>` +
+        `<td><div class="op-group">` +
+          `<button class="op-link" type="button" ${r.editable ? '' : 'disabled'}>编辑</button>` +
+          `<span class="op-sep">|</span>` +
+          `<button class="op-link danger" type="button" ${r.editable ? '' : 'disabled'}>删除</button>` +
+        `</div></td>` +
+      `</tr>`
+    ).join('');
+  }
+
+  function renderAccounts() {
+    const isSuper = currentActor === 'Administrator';
+    $('#currentUserName').textContent = currentActor;
+    $('#demoSwitchActor').textContent = isSuper
+      ? '切换视角：当前为 Administrator（超管）'
+      : '切换视角：当前为 GYSYSWGS（普通管理员）';
+
+    const unbound = accounts.filter((a) => !a.phone).length;
+    $('#unboundCount').textContent = unbound;
+    $('#unboundBanner').hidden = unbound === 0;
+    $('#accountTotal').textContent = `共 ${accounts.length} 条`;
+
+    $('#accountRows').innerHTML = accounts.map((a) => {
+      const isSelf = a.username === currentActor;
+      const phoneCell = a.phone
+        ? `<span class="phone-val">${esc(maskPhone(a.phone))}</span>`
+        : `<span class="unbound-pill">⚠ 未绑定</span>`;
+
+      let opsHtml = '';
+      if (a.builtin === 'super') {
+        // 超级管理员行：与普通账号共用「编辑」抽屉维护手机号（仅超管本人可用，防普通管理员越权）
+        opsHtml =
+          `<button class="op-link" type="button" data-edit-acc="${a.id}" ${isSuper ? '' : 'disabled'} title="${isSuper ? '编辑绑定手机号（用户名与角色只读）' : '仅超级管理员可编辑'}">编辑</button>` +
+          `<span class="op-sep">|</span>` +
+          `<button class="op-link" type="button" disabled>修改密码</button>` +
+          `<span class="op-sep">|</span>` +
+          `<button class="op-link danger" type="button" disabled>删除</button>`;
+      } else if (a.builtin === 'admin') {
+        // 内置 Admin 行：超管可直接点「编辑」维护手机号（角色只读），删除仍禁；普通管理员编辑禁用
+        opsHtml =
+          `<button class="op-link" type="button" data-edit-acc="${a.id}" ${isSuper ? '' : 'disabled'} title="${isSuper ? '编辑绑定手机号（用户名与角色只读）' : '仅超级管理员可编辑'}">编辑</button>` +
+          `<span class="op-sep">|</span>` +
+          `<button class="op-link" type="button" data-pwd-acc="${a.id}">修改密码</button>` +
+          `<span class="op-sep">|</span>` +
+          `<button class="op-link danger" type="button" disabled>删除</button>`;
+      } else {
+        opsHtml =
+          `<button class="op-link" type="button" data-edit-acc="${a.id}">编辑</button>` +
+          `<span class="op-sep">|</span>` +
+          `<button class="op-link" type="button" data-pwd-acc="${a.id}">修改密码</button>` +
+          `<span class="op-sep">|</span>` +
+          `<button class="op-link danger" type="button" data-del-acc="${a.id}">删除</button>`;
+      }
+
+      return `<tr>` +
+        `<td>${esc(a.username)}${isSelf ? '<span class="self-tag">当前</span>' : ''}</td>` +
+        `<td>${esc(a.role)}</td>` +
+        `<td>${phoneCell}</td>` +
+        `<td style="color:var(--ink-2)">${esc(a.lastLogin)}</td>` +
+        `<td><div class="op-group">${opsHtml}</div></td>` +
+      `</tr>`;
+    }).join('');
+    renderRoles();
+  }
+
+  $('#accountRows').addEventListener('click', (e) => {
+    const editBtn = e.target.closest('[data-edit-acc]');
+    if (editBtn && !editBtn.disabled) return openEditAccountDrawer(Number(editBtn.dataset.editAcc));
+    const pwdBtn = e.target.closest('[data-pwd-acc]');
+    if (pwdBtn && !pwdBtn.disabled) return openPwdDrawer(Number(pwdBtn.dataset.pwdAcc));
+    const delBtn = e.target.closest('[data-del-acc]');
+    if (delBtn && !delBtn.disabled) {
+      const id = Number(delBtn.dataset.delAcc);
+      const target = accounts.find((a) => a.id === id);
+      accounts = accounts.filter((a) => a.id !== id);
+      renderAccounts();
+      toast(`已删除账号 ${target ? target.username : ''}`);
+      return;
+    }
+  });
+
+  $('#btnAddAccount').addEventListener('click', openAddAccountDrawer);
+  $('#demoSwitchActor').addEventListener('click', () => {
+    currentActor = currentActor === 'Administrator' ? 'GYSYSWGS' : 'Administrator';
+    renderAccounts();
+    toast(`已切换至 ${currentActor} 视角，请观察 Administrator 与 Admin 行「编辑」按钮变化`);
+  });
+
+  // 提交「添加账号」
+  $('#btnSubmitAdd').addEventListener('click', () => {
+    const username = $('#addUsername').value.trim();
+    const phone = $('#addPhone').value.trim();
+    const p1 = $('#addPass').value;
+    const p2 = $('#addPass2').value;
+    const role = $('#addRole').value;
+    const err = $('#addErr');
+    const showErr = (m) => { err.textContent = m; err.hidden = false; };
+
+    if (!username) return showErr('请输入用户名');
+    if (accounts.some((a) => a.username.toLowerCase() === username.toLowerCase())) return showErr('该用户名已存在');
+    if (!PHONE_RE.test(phone)) return showErr('请输入正确的11位手机号');
+    if (accounts.some((a) => a.phone === phone)) return showErr('该手机号已被其他账号绑定');
+    if (!p1 || p1.length < 6) return showErr('请输入不少于6位的密码');
+    if (p1 !== p2) return showErr('两次输入的密码不一致');
+    if (!role) return showErr('请选择角色');
+
+    accounts.push({
+      id: Date.now(),
+      username,
+      role,
+      builtin: null,
+      phone,
+      lastLogin: '未登录'
+    });
+    closeAllBizOverlays();
+    renderAccounts();
+    toast(`账号 ${username} 已创建并绑定 ${maskPhone(phone)}`);
+  });
+
+  // 提交「编辑账号」
+  $('#btnSubmitEdit').addEventListener('click', () => {
+    const acc = accounts.find((a) => a.id === editingAccountId);
+    if (!acc) return;
+    const phone = $('#editPhone').value.trim();
+    const role = $('#editRole').value;
+    const err = $('#editErr');
+    const showErr = (m) => { err.textContent = m; err.hidden = false; };
+
+    if (!PHONE_RE.test(phone)) return showErr('请输入正确的11位手机号');
+    if (accounts.some((a) => a.id !== acc.id && a.phone === phone)) return showErr('该手机号已被其他账号绑定');
+
+    const phoneChanged = acc.phone !== phone;
+    acc.phone = phone;
+    if (!acc.builtin) acc.role = role;
+    closeAllBizOverlays();
+    renderAccounts();
+    if (!phoneChanged) {
+      toast(`已保存 ${acc.username} 账号信息`);
+    } else if (acc.username === currentActor) {
+      toast(`已更新 ${acc.username} 绑定手机为 ${maskPhone(phone)}（下次登录将向新号码发送短信）`);
+    } else {
+      toast(`已更新 ${acc.username} 绑定手机为 ${maskPhone(phone)}（旧验证码与在线会话已失效）`);
+    }
+  });
+
+  // 提交「修改密码」
+  $('#btnSubmitPwd').addEventListener('click', () => {
+    const p1 = $('#pwdNew').value;
+    const p2 = $('#pwdNew2').value;
+    const err = $('#pwdErr');
+    if (!p1 || p1.length < 6) { err.textContent = '请输入不少于6位的新密码'; err.hidden = false; return; }
+    if (p1 !== p2) { err.textContent = '两次输入的密码不一致'; err.hidden = false; return; }
+    closeAllBizOverlays();
+    toast(`已修改账号 ${$('#pwdUsername').value} 的密码`);
+  });
+
+  /* ================= 右上角下拉菜单（保持原有「关于」「退出登录」） ================= */
+  $('#btnUserMenu').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const dd = $('#userDropdown');
+    dd.hidden = !dd.hidden;
+    e.currentTarget.setAttribute('aria-expanded', String(!dd.hidden));
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.user-trigger-wrap')) {
+      $('#userDropdown').hidden = true;
+      $('#btnUserMenu').setAttribute('aria-expanded', 'false');
+    }
+  });
+  $('#btnOpenAbout').addEventListener('click', () => {
+    closeAllBizOverlays();
+    $('#aboutModal').hidden = false;
+  });
+  $('#closeAbout').addEventListener('click', () => { $('#aboutModal').hidden = true; });
+  $('#aboutModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) $('#aboutModal').hidden = true; });
+  $('#btnLogout').addEventListener('click', () => {
+    go('login');
+    toast('已退出登录');
+  });
+
+  // 关闭业务抽屉
+  $$('[data-close-biz]').forEach((b) => b.addEventListener('click', closeAllBizOverlays));
+  $$('.biz-drawer-mask').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) closeAllBizOverlays(); }));
+
+  /* ================= 渲染独立需求清单页 ================= */
+  function renderSpecDoc() {
+    const m = SPEC.meta;
+    const groups = SPEC.groups || [...new Set(SPEC.notes.map((n) => n.group))];
+    $('#specCountBadge').textContent = `(${SPEC.notes.length})`;
+
+    const baselineHtml = (m.baseline && m.baseline.length)
+      ? `<div class="baseline">${m.baseline.map((b) =>
+          `<div class="baseline-item"><span class="baseline-label">${esc(b.label)}</span><span class="baseline-value">${esc(b.value)}</span></div>`
+        ).join('')}</div>`
+      : '';
+
+    const nonGoalsHtml = (m.nonGoals && m.nonGoals.length)
+      ? `<div class="nongoals"><div class="nongoals-title">本次不做（边界与合规声明）</div><ul>${m.nonGoals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`
+      : '';
+
+    const bodyHtml = groups.map((g) => {
+      const items = SPEC.notes.filter((n) => n.group === g);
+      if (!items.length) return '';
+      const head = `<tr class="group-hd"><th colspan="4">${esc(g)}</th></tr>`;
+      const rows = items.map((n) => {
+        const cls = TYPE_CLASS[n.type] || 'keep';
+        const noCell = n.view
+          ? `<button class="no-btn" type="button" data-locate-btn="${esc(n.id)}" title="点击定位到原型">${esc(n.no || n.id)}</button>`
+          : `<span class="no-plain" title="非页面规则">${esc(n.id)}</span>`;
+        const diffLines = [
+          n.before ? `<div class="ba-inline"><span class="tag">改前</span><span class="txt-old">${esc(n.before)}</span></div>` : '',
+          n.after ? `<div class="ba-inline"><span class="tag ${n.type === '新增' ? 'add' : 'after'}">${n.type === '新增' ? '新增' : '改后'}</span><span class="txt-new">${esc(n.after)}</span></div>` : '',
+          (n.rules && n.rules.length) ? `<div class="rule-hint">规则：${esc(n.rules[0])}${n.rules.length > 1 ? `（共 ${n.rules.length} 条，点此行看详情）` : ''}</div>` : ''
+        ].join('');
+        return `<tr class="spec-row" data-note-row="${esc(n.id)}">` +
+          `<td>${noCell}</td>` +
+          `<td><b>${esc(n.title)}</b>${n.loc ? `<div class="rule-hint">${esc(n.loc)}</div>` : (n.owner ? `<div class="rule-hint">负责方：${esc(n.owner)}</div>` : '')}</td>` +
+          `<td><span class="type-pill ${cls}">${esc(n.type)}</span></td>` +
+          `<td>${diffLines}</td>` +
+        `</tr>`;
+      }).join('');
+      return `<tbody>${head}${rows}</tbody>`;
+    }).join('');
+
+    $('#specDocRoot').innerHTML =
+      `<div class="dp-kicker">${esc(m.kicker || '需求清单')}</div>` +
+      `<h1>${esc(m.title)}</h1>` +
+      `<p class="dp-sub">${esc(m.summary || '')}</p>` +
+      `<div class="dp-meta">` +
+        `<span>版本 <b>${esc(m.version)}</b></span>` +
+        `<span>更新于 <b>${esc(m.updated)}</b></span>` +
+        `<span>共 <b>${SPEC.notes.length}</b> 项改造需求</span>` +
+      `</div>` +
+      baselineHtml +
+      nonGoalsHtml +
+      `<div class="legend-bar">` +
+        `<span><button class="no-btn" type="button" style="cursor:default">01</button> 点击编号直达原型位置</span>` +
+        `<span>点击任意行展开规则与验收标准</span>` +
+        `<span><span data-proto-only style="cursor:default">演示项</span> 仅供原型评审，开发不实现</span>` +
+      `</div>` +
+      `<table class="spec-table">` +
+        `<colgroup><col style="width:64px"><col style="width:250px"><col style="width:76px"><col></colgroup>` +
+        `<thead><tr><th>编号</th><th>改动点</th><th>类型</th><th>改前 → 改后</th></tr></thead>` +
+        bodyHtml +
+      `</table>`;
+  }
+
+  $('#specDocRoot').addEventListener('click', (e) => {
+    const locBtn = e.target.closest('[data-locate-btn]');
+    if (locBtn) {
+      e.stopPropagation();
+      locateNote(locBtn.dataset.locateBtn);
+      return;
+    }
+    const row = e.target.closest('[data-note-row]');
+    if (row) openNote(row.dataset.noteRow);
+  });
+
+  /* ================= 全局导航与快捷键 ================= */
+  $$('.proto-btn[data-view]').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !specDrawer.open) closeAllBizOverlays();
+  });
+
+  /* ================= 初始化 ================= */
+  initAnnotations();
+  renderSpecDoc();
+  renderAccounts();
+
+  const params = new URLSearchParams(location.search);
+  setCleanMode(params.get('mode') === 'clean');
+
+  const initHash = location.hash ? location.hash.slice(1) : '';
+  if (NOTE_MAP[initHash] && NOTE_MAP[initHash].view) {
+    locateNote(initHash, true);
+  } else if (['login', 'account', 'spec'].includes(initHash)) {
+    go(initHash, false);
+  } else {
+    go('login', false);
+  }
+})();
+</script>
+</body>
+</html>
