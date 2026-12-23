@@ -85,8 +85,30 @@
 
   <header>
     <h1>青岛地铁-工地项目</h1>
-    <p class="desc">原型与文档版本记录 · 共 7 个版本，新记录在最上方</p>
+    <p class="desc">原型与文档版本记录 · 共 8 个版本，新记录在最上方</p>
   </header>
+
+  <article class="entry">
+    <div class="meta">
+      <div class="date">2026-12-23</div>
+      <div class="type">原型</div>
+    </div>
+    <div class="body">
+      <div class="head">
+        <a class="file" href="../原型/华为人脸抓拍机接入需求原型20261223.html">华为人脸抓拍机接入需求原型</a>
+        <span class="badge">最新</span>
+        <span class="ver">2026-12-23 版</span>
+      </div>
+      <ul class="changes">
+        <li><span class="req mod">原型 · 移除</span>移除设备管理操作列「接入检测」入口及对应侧边抽屉，保存华为设备后改为后台自动探测建订并由平台日志确认校验结果</li>
+        <li><span class="req">原型 · 新增</span>接入方案页新增「定时巡检、续期与重启恢复」独立章节与跳转按钮，需求 R04、R06 定位迁移至接入方案页</li>
+        <li><span class="req mod">需求 R01 / R06 · 改动</span>回调路径升级为含随机 token 的专属路径并配合来源 IP 校验，不再使用订阅体 Digest 回调鉴权</li>
+        <li><span class="req mod">需求 R05 · 改动</span>明确实机固件 SDC 8.1.1 优先支持 HTTP 直推现有端口，保留 httpsEnable 配置以兼容后续升级至 8.2+ 走独立 HTTPS 反代</li>
+        <li><span class="req mod">需求 R04 · 改动</span>定时巡检遇鉴权或锁号异常时改为记录告警日志并转人工处理</li>
+        <li><span class="req mod">需求 R08 / R09 · 改动</span>现场设置、首期基线与实机核验清单锁定为实机固件 SDC 8.1.1 及 HTTP 直推方案</li>
+      </ul>
+    </div>
+  </article>
 
   <article class="entry">
     <div class="meta">
@@ -96,7 +118,7 @@
     <div class="body">
       <div class="head">
         <a class="file" href="../原型/华为人脸抓拍机接入需求原型20261222-v2.html">华为人脸抓拍机接入需求原型（v2）</a>
-        <span class="badge">最新</span>
+        <span class="badge old">历史</span>
         <span class="ver">2026-12-22 版（v2）</span>
       </div>
       <ul class="changes">
