@@ -19,39 +19,62 @@
     color:var(--text);background:var(--bg);
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1000px;margin:0 auto;padding:40px 24px 72px}
+  .wrap{max-width:960px;margin:0 auto;padding:40px 24px 72px}
   .back{
     display:inline-block;margin-bottom:24px;font-size:13px;
     color:var(--sub);text-decoration:none;
   }
   .back:hover{color:var(--accent)}
-  header{margin-bottom:24px}
+  header{margin-bottom:22px}
   h1{font-size:22px;font-weight:600;letter-spacing:-.2px}
   .desc{margin-top:6px;color:var(--sub);font-size:13px}
-  .card{
+
+  .entry{
+    display:flex;gap:20px;
     background:var(--card);border:1px solid var(--line);border-radius:10px;
-    overflow:auto;
+    padding:18px 20px;margin-bottom:14px;
   }
-  table{width:100%;border-collapse:collapse;min-width:720px}
-  th,td{
-    text-align:left;padding:12px 16px;vertical-align:top;
-    border-bottom:1px solid #f1f2f4;
+  .entry .meta{flex:0 0 104px;padding-right:16px;border-right:1px solid #f1f2f4}
+  .entry .date{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .entry .type{margin-top:4px;font-size:12px;color:#9aa1ab}
+  .entry .body{flex:1;min-width:0}
+  .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .file{
+    font-size:14px;color:var(--text);text-decoration:none;
+    border-bottom:1px solid #dbe4f5;
   }
-  th{
-    font-size:12px;font-weight:500;color:var(--sub);letter-spacing:.3px;
-    background:#fbfcfd;border-bottom:1px solid var(--line);white-space:nowrap;
+  .file:hover{color:var(--accent);border-color:var(--accent)}
+  .badge{
+    font-size:11px;color:var(--accent);background:#e8f1ff;
+    border-radius:4px;padding:1px 6px;line-height:1.5;
   }
-  tbody tr:last-child td{border-bottom:none}
-  td:first-child{white-space:nowrap;color:var(--sub);font-variant-numeric:tabular-nums}
-  td:nth-child(2){white-space:nowrap;color:var(--sub)}
-  td a{color:var(--text);text-decoration:none;border-bottom:1px solid #dbe4f5}
-  td a:hover{color:var(--accent);border-color:var(--accent)}
-  td:nth-child(3){min-width:240px}
-  td:nth-child(4){color:#4b5563}
-  .note{margin-top:14px;font-size:12px;color:#9aa1ab}
+  .badge.old{color:#8b95a4;background:#f2f4f6}
+  .ver{margin-left:auto;font-size:12px;color:#9aa1ab;font-variant-numeric:tabular-nums}
+
+  .changes{list-style:none;margin-top:10px}
+  .changes li{
+    padding:7px 0;font-size:13px;color:#4b5563;
+    border-top:1px dashed var(--line);
+  }
+  .changes li:first-child{border-top:none;padding-top:2px}
+  .req{
+    display:inline-block;margin-right:8px;padding:0 6px;
+    font-size:11px;border-radius:4px;vertical-align:1px;
+    color:var(--accent);background:#e8f1ff;
+  }
+  .req.mod{color:#ad6800;background:#fff4e0}
+  .req.doc{color:#5b6472;background:#f0f2f5}
+  .note{margin-top:16px;font-size:12px;color:#9aa1ab}
+
   @media (max-width:560px){
     .wrap{padding:28px 16px 56px}
-    th,td{padding:10px 12px}
+    .entry{flex-direction:column;gap:12px;padding:16px}
+    .entry .meta{
+      display:flex;align-items:baseline;gap:8px;
+      padding:0 0 8px;border-right:none;border-bottom:1px solid #f1f2f4;
+    }
+    .entry .type{margin-top:0}
+    .ver{margin-left:0}
   }
 </style>
 </head>
@@ -62,37 +85,66 @@
 
   <header>
     <h1>石家庄中科</h1>
-    <p class="desc">原型与文档版本记录 · 共 2 条</p>
+    <p class="desc">原型与文档版本记录 · 共 3 个版本，新记录在最上方</p>
   </header>
 
-  <div class="card">
-    <table>
-      <thead>
-        <tr>
-          <th style="width:110px">日期</th>
-          <th style="width:64px">类型</th>
-          <th style="width:270px">文件</th>
-          <th>变更摘要</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>2026-11-13</td>
-          <td>文档</td>
-          <td><a href="用户信息数据库同步方案20261113.html">用户信息数据库同步方案</a></td>
-          <td>新增第六章「账号与角色保护」：超级管理员/admin 角色不可删除（超管不可编辑）、普通用户角色可编辑不可删除；同步账号不提供自助改密与角色编辑，统一由管理员操作；「普通用户」不分配用户管理菜单。字段对照补充密码规则（账号小写 + @2026），原型中标注本次改动，配置项新增初始密码后缀。</td>
-        </tr>
-        <tr>
-          <td>2026-10-26</td>
-          <td>文档</td>
-          <td><a href="用户信息数据库同步方案20261026.html">用户信息数据库同步方案</a></td>
-          <td>首版归档：用户信息数据库同步方案，含方案概览、字段对照、同步规则、内置「普通用户」角色、安全保护、触发方式、界面原型与配置项、待确认事项。</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <article class="entry">
+    <div class="meta">
+      <div class="date">2026-12-25</div>
+      <div class="type">原型</div>
+    </div>
+    <div class="body">
+      <div class="head">
+        <a class="file" href="../原型/报警处理意见快捷下拉改造原型20261225.html">报警处理意见快捷下拉改造原型</a>
+        <span class="badge">最新</span>
+        <span class="ver">2026-12-25 版</span>
+      </div>
+      <ul class="changes">
+        <li><span class="req">原型 · 新增</span>新增报警详情弹窗处理意见快捷下拉改造原型，含评审态/纯净态切换、需求抽屉与独立需求清单页</li>
+        <li><span class="req mod">需求 R01 · 改动</span>报警详情弹窗「处理意见」输入框升级为可输入下拉框，更新占位提示并增加下拉展开与清空按钮</li>
+        <li><span class="req">需求 R02 · 新增</span>处理意见下拉浮层新增「识别有误」「确认违章」快捷选项及键盘导航支持</li>
+        <li><span class="req">需求 R03 · 新增</span>新增点选快捷项后继续手动补充、切换快捷项防叠加及无匹配自动收起下拉规则</li>
+        <li><span class="req doc">需求 R04-R06 · 说明</span>明确显式提交校验、研判标签/人工研判/点击抓图区域及后端字段接口保持不变</li>
+      </ul>
+    </div>
+  </article>
 
-  <p class="note">表格只追加、不改历史行；同名文件按日期沉淀，最新版在目录页展示，旧版保留可回溯。</p>
+  <article class="entry">
+    <div class="meta">
+      <div class="date">2026-11-13</div>
+      <div class="type">文档</div>
+    </div>
+    <div class="body">
+      <div class="head">
+        <a class="file" href="用户信息数据库同步方案20261113.html">用户信息数据库同步方案</a>
+        <span class="badge">最新</span>
+        <span class="ver">2026-11-13 版</span>
+      </div>
+      <ul class="changes">
+        <li><span class="req">文档 · 新增</span>新增第六章「账号与角色保护」：超级管理员/admin 角色不可删除（超管不可编辑）、普通用户角色可编辑不可删除；同步账号不提供自助改密与角色编辑，统一由管理员操作；「普通用户」不分配用户管理菜单</li>
+        <li><span class="req doc">文档 · 补充</span>字段对照补充密码规则（账号小写 + @2026），原型中标注本次改动，配置项新增初始密码后缀</li>
+      </ul>
+    </div>
+  </article>
+
+  <article class="entry">
+    <div class="meta">
+      <div class="date">2026-10-26</div>
+      <div class="type">文档</div>
+    </div>
+    <div class="body">
+      <div class="head">
+        <a class="file" href="用户信息数据库同步方案20261026.html">用户信息数据库同步方案</a>
+        <span class="badge old">历史</span>
+        <span class="ver">2026-10-26 版</span>
+      </div>
+      <ul class="changes">
+        <li><span class="req doc">归档</span>首版归档：用户信息数据库同步方案，含方案概览、字段对照、同步规则、内置「普通用户」角色、安全保护、触发方式、界面原型与配置项、待确认事项</li>
+      </ul>
+    </div>
+  </article>
+
+  <p class="note">记录只追加、不改历史；同名文件按日期沉淀，最新版作为目录页入口，旧版原样保留可回溯。</p>
 
 </div>
 </body>
