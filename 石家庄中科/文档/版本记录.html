@@ -95,16 +95,18 @@
     </div>
     <div class="body">
       <div class="head">
-        <a class="file" href="../原型/报警处理意见快捷下拉改造原型20261225.html">报警处理意见快捷下拉改造原型</a>
+        <a class="file" href="../原型/报警处理属性分类与状态推送改造原型20261225.html">报警处理属性分类与状态推送改造原型</a>
         <span class="badge">最新</span>
         <span class="ver">2026-12-25 版</span>
       </div>
       <ul class="changes">
-        <li><span class="req">原型 · 新增</span>新增报警详情弹窗处理意见快捷下拉改造原型，含评审态/纯净态切换、需求抽屉与独立需求清单页</li>
-        <li><span class="req mod">需求 R01 · 改动</span>报警详情弹窗「处理意见」输入框升级为可输入下拉框，更新占位提示并增加下拉展开与清空按钮</li>
-        <li><span class="req">需求 R02 · 新增</span>处理意见下拉浮层新增「识别有误」「确认违章」快捷选项及键盘导航支持</li>
-        <li><span class="req">需求 R03 · 新增</span>新增点选快捷项后继续手动补充、切换快捷项防叠加及无匹配自动收起下拉规则</li>
-        <li><span class="req doc">需求 R04-R06 · 说明</span>明确显式提交校验、研判标签/人工研判/点击抓图区域及后端字段接口保持不变</li>
+        <li><span class="req">原型 · 新增</span>首版归档极星Master报警处理属性分类与状态推送改造原型，含报警记录页、详情弹窗、接口文档页与需求清单页</li>
+        <li><span class="req">需求 R01 · 新增</span>报警详情弹窗未处理态在「报警处理」下方新增「误报 / 立即处理 / 生成缺陷」必选处理属性单选</li>
+        <li><span class="req mod">需求 R02 · 改动</span>报警详情弹窗已处理态增加对应处理属性标签回显</li>
+        <li><span class="req">需求 R03 · 新增</span>报警记录页选中「已处理」状态后联动展示处理属性二级筛选</li>
+        <li><span class="req mod">需求 R04 · 改动</span>报警记录卡片视图与列表视图同步展示已处理属性标签</li>
+        <li><span class="req mod">需求 R05 · 改动</span>原「报警转发接口（Callback）」新增 alarmId 字段</li>
+        <li><span class="req">需求 R06 · 新增</span>新增「报警处理状态推送接口（Callback）」用于向第三方同步已处理状态与属性</li>
       </ul>
     </div>
   </article>

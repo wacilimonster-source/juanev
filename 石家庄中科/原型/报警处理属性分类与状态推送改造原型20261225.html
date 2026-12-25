@@ -1,0 +1,3002 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>极星Master · 报警处理属性分类与状态推送改造原型</title>
+<style>
+  :root {
+    /* 1. 极星Master 真实系统主题 Token（采集自 http://192.168.1.164） */
+    --brand: #0075CA;
+    --brand-h: #0062AB;
+    --brand-soft: #EBF4FB;
+    --navy: #2A364A;
+    --ink: #18202D;
+    --ink-2: #555D69;
+    --ink-3: #80858C;
+    --muted: #AEB1B6;
+    --bg: #F5F6F8;
+    --surface: #FFFFFF;
+    --line: #EFF1F4;
+    --border: #D8DEE4;
+    --success: #2FB253;
+    --danger: #DD1E35;
+    --danger-text: #E24053;
+    --warn: #ED6A0C;
+    --radius: 4px;
+    --font-sans: "PingFang SC", "Microsoft YaHei UI", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* 2. 原型评审框架 Token（合体版模板统一规范） */
+    --annot: #E11D48;
+    --diff-add: #059669;
+    --diff-add-bg: #ECFDF5;
+    --diff-mod: #E11D48;
+    --diff-mod-bg: #FFF1F2;
+    --diff-del-ink: #94A3B8;
+    --diff-del-bg: #F8FAFC;
+    --demo: #7C3AED;
+    --demo-bg: #F5F3FF;
+    --bar-bg: #0F172A;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 13px/1.5 var(--font-sans);
+    padding-bottom: 76px;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--brand); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  [hidden] { display: none !important; }
+
+  /* ================= 1. 极星Master 顶部导航栏（60px, #2A364A） ================= */
+  .ev-header {
+    height: 60px;
+    background: var(--navy);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .ev-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 170px;
+  }
+  .ev-logo-hex {
+    width: 28px;
+    height: 28px;
+    flex: none;
+  }
+  .ev-brand-txt {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .ev-brand-cn {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .ev-brand-sub {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .ev-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 auto;
+  }
+  .ev-nav-item {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.78);
+    user-select: none;
+  }
+  .ev-nav-item:hover { color: #FFFFFF; }
+  .ev-nav-item.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .ev-caret {
+    font-size: 10px;
+    opacity: 0.7;
+  }
+  .ev-user {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .ev-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ev-bell-dot {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--danger);
+  }
+
+  /* ================= 2. 左侧 60px 折叠图标栏 ================= */
+  .ev-shell {
+    display: flex;
+    min-height: calc(100vh - 60px);
+  }
+  .ev-rail {
+    width: 60px;
+    flex: 0 0 60px;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    gap: 4px;
+  }
+  .rail-item {
+    width: 52px;
+    padding: 8px 2px;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--ink-2);
+    text-align: center;
+    cursor: default;
+  }
+  .rail-item svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.6;
+  }
+  .rail-item.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 500;
+  }
+  .rail-add {
+    margin-top: 8px;
+    width: 30px;
+    height: 30px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    display: grid;
+    place-items: center;
+    color: var(--ink-3);
+    font-size: 16px;
+  }
+
+  /* ================= 3. 报警记录主内容区 ================= */
+  .ev-main {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 20px 28px;
+    background: #FFFFFF;
+  }
+  .ev-crumb {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ev-crumb b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* 筛选区（还原真实两行布局） */
+  .filter-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .filter-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .filter-row .spacer { flex: 1; }
+
+  .tab-group {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .tab-group-btn {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: background 0.14s, color 0.14s;
+  }
+  .tab-group-btn:last-child { border-right: 0; }
+  .tab-group-btn:hover { color: var(--brand); }
+  .tab-group-btn.active {
+    background: var(--brand);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+
+  /* 新增：已处理二级属性筛选条 */
+  .sub-attr-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .sub-attr-label {
+    font-size: 12px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .sub-attr-group {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #B7D9F2;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+  .sub-attr-btn {
+    height: 28px;
+    padding: 0 10px;
+    border: 0;
+    border-right: 1px solid #D8E9F7;
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .sub-attr-btn:last-child { border-right: 0; }
+  .sub-attr-btn:hover { background: var(--brand-soft); color: var(--brand); }
+  .sub-attr-btn.active {
+    background: var(--brand);
+    color: #FFFFFF;
+    font-weight: 500;
+  }
+  .sub-attr-btn .cnt {
+    font-size: 11px;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .date-range-box {
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .date-range-box .sep { color: var(--muted); }
+  .date-range-box svg { width: 14px; height: 14px; color: var(--ink-3); }
+
+  .ev-btn {
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .ev-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .ev-btn.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+  }
+  .ev-btn.primary:hover { background: var(--brand-h); border-color: var(--brand-h); color: #FFFFFF; }
+  .ev-btn:disabled {
+    background: #F5F6F8;
+    border-color: var(--line);
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  .ev-search {
+    height: 30px;
+    width: 196px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0 8px 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFFFFF;
+  }
+  .ev-search input {
+    border: 0;
+    outline: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+  }
+  .ev-search input::placeholder { color: var(--muted); }
+  .ev-search svg { width: 14px; height: 14px; color: var(--ink-3); flex: none; }
+
+  .ev-select {
+    height: 30px;
+    padding: 0 26px 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: #FFFFFF;
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+
+  .view-switch {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .view-switch-btn {
+    width: 30px;
+    height: 28px;
+    border: 0;
+    background: #FFFFFF;
+    color: var(--ink-3);
+    display: grid;
+    place-items: center;
+  }
+  .view-switch-btn.active {
+    background: var(--brand);
+    color: #FFFFFF;
+  }
+  .view-switch-btn svg { width: 15px; height: 15px; }
+
+  .check-all-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* 卡片视图（还原 6 列宽屏 / 4 列常规屏卡片样式） */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (min-width: 1460px) {
+    .card-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1024px) {
+    .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+
+  .alarm-card {
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.14s, box-shadow 0.14s;
+    display: flex;
+    flex-direction: column;
+  }
+  .alarm-card:hover {
+    border-color: #93C5FD;
+    box-shadow: 0 4px 14px rgba(0, 117, 202, 0.08);
+  }
+  .card-head {
+    padding: 8px 10px 6px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .card-head-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    flex: 1;
+  }
+  .card-head-title:hover { color: var(--brand); }
+  .card-img-wrap {
+    margin: 0 10px;
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #1F2937;
+    border-radius: 2px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .card-img-wrap svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .card-img-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 24px;
+    display: flex;
+    align-items: stretch;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-img-ts {
+    flex: 1;
+    background: rgba(24, 32, 45, 0.56);
+    color: #F8FAFC;
+    display: flex;
+    align-items: center;
+    padding: 0 7px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-img-status {
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #FFFFFF;
+    white-space: nowrap;
+    flex: none;
+  }
+  .card-img-status.unhandled {
+    background: rgba(128, 133, 140, 0.88);
+  }
+  .card-img-status.handled {
+    background: var(--success);
+  }
+  .card-img-status .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #FFFFFF;
+  }
+
+  .card-body {
+    padding: 8px 10px 6px;
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    flex: 1;
+  }
+  .card-kv {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .card-kv span {
+    width: 50px;
+    flex: none;
+    color: var(--ink-3);
+  }
+  .card-kv b {
+    font-weight: 400;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .card-foot {
+    padding: 4px 10px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 28px;
+  }
+  .card-foot-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .lvl-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: var(--danger);
+    color: #FFFFFF;
+    font-size: 11px;
+    line-height: 16px;
+  }
+  .del-link {
+    border: 0;
+    background: transparent;
+    color: var(--danger-text);
+    font-size: 12px;
+    padding: 0 2px;
+    margin-left: auto;
+  }
+  .del-link:hover { text-decoration: underline; }
+
+  /* 处理属性语义标签（误报 / 立即处理 / 生成缺陷） */
+  .attr-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-size: 11px;
+    line-height: 17px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .attr-pill.false_alarm {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
+  }
+  .attr-pill.immediate {
+    background: #EBF4FB;
+    color: #0075CA;
+    border: 1px solid #B7D9F2;
+  }
+  .attr-pill.defect {
+    background: #FFF7ED;
+    color: #C2410C;
+    border: 1px solid #FDBA74;
+  }
+
+  /* 列表视图（还原真实 10 列） */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+  }
+  .ev-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    background: #FFFFFF;
+  }
+  .ev-table th {
+    background: #F5F6F8;
+    color: var(--ink-2);
+    font-weight: 500;
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .ev-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+  .ev-table tbody tr {
+    cursor: pointer;
+  }
+  .ev-table tbody tr:hover td {
+    background: #F8FAFC;
+  }
+  .tbl-thumb {
+    width: 58px;
+    height: 34px;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #1E293B;
+  }
+  .tbl-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tbl-status-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .tbl-status-main.handled { color: var(--success); }
+  .tbl-status-main.unhandled { color: var(--ink-3); }
+  .tbl-status-main .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .empty-box {
+    padding: 56px 16px;
+    text-align: center;
+    color: var(--ink-3);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    background: #FAFBFD;
+  }
+
+  /* 分页与底部版权（还原极星Master） */
+  .ev-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 12.5px;
+    color: var(--ink-3);
+  }
+  .pager-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pager-btn {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 7px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+  .pager-inp {
+    width: 38px;
+    height: 26px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 12px;
+  }
+  .ev-copy {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  /* ================= 4. 报警详情弹窗（1:1 还原 极星Master 1040px 弹窗） ================= */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.44);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 45;
+    padding: 18px 16px 84px;
+    overflow-y: auto;
+  }
+  .detail-modal {
+    width: 980px;
+    max-width: 100%;
+    background: #FFFFFF;
+    border-radius: 4px;
+    box-shadow: 0 20px 54px rgba(15, 23, 42, 0.28);
+    overflow: visible;
+    margin: auto 0;
+  }
+  .detail-head {
+    padding: 16px 24px 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .detail-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .detail-close {
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 20px;
+    line-height: 1;
+    width: 28px;
+    height: 28px;
+    border-radius: 3px;
+  }
+  .detail-close:hover { background: #F1F5F9; color: var(--ink); }
+
+  .detail-body {
+    padding: 14px 24px 22px;
+  }
+  .detail-meta-1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .detail-meta-1 .algo-copy {
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .detail-meta-1 .algo-copy:hover { color: var(--brand); }
+  .detail-pager {
+    display: inline-flex;
+    gap: 8px;
+  }
+  .detail-meta-2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    margin-bottom: 12px;
+  }
+  .detail-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .detail-fig { margin: 0; }
+  .detail-img-box {
+    aspect-ratio: 16 / 9;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: #1F2937;
+  }
+  .detail-img-box svg { display: block; width: 100%; height: 100%; }
+  .detail-fig figcaption {
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-3);
+    margin-top: 6px;
+  }
+
+  /* 弹窗底部表单区 */
+  .detail-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .d-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .d-row.align-top { align-items: flex-start; }
+  .d-label {
+    width: 72px;
+    flex: 0 0 72px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .d-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .opinion-inp-wrap {
+    flex: 1;
+    min-width: 240px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    background: #FFFFFF;
+  }
+  .opinion-inp-wrap:focus-within { border-color: var(--brand); }
+  .opinion-inp-wrap input {
+    border: 0;
+    outline: 0;
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+  }
+  .opinion-inp-wrap input::placeholder { color: var(--muted); }
+  .opinion-cnt {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: 8px;
+  }
+
+  /* 新增：处理意见下方的三个处理属性单选（误报 / 立即处理 / 生成缺陷） */
+  .attr-radio-box {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    position: relative;
+  }
+  .attr-radio-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 12.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .attr-radio-item:hover { border-color: var(--brand); }
+  .attr-radio-item input {
+    margin: 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+  .attr-radio-item.checked {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 500;
+  }
+  .attr-req-tip {
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+  .attr-err-msg {
+    font-size: 12px;
+    color: var(--danger);
+    margin-left: 82px;
+    margin-top: -6px;
+  }
+
+  /* 已处理态展示 */
+  .handled-status-box {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+  .handled-ok-txt {
+    color: var(--success);
+    font-weight: 500;
+  }
+  .handled-time {
+    color: var(--ink-3);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .modal-demo-bar {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ================= 5. 独立页面：接口文档（#view-api）与需求清单（#view-spec） ================= */
+  .docpage {
+    background: #FFFFFF;
+    min-height: 100vh;
+    padding: 46px clamp(20px, 5vw, 72px) 96px;
+  }
+  .doc-inner { max-width: 1040px; margin: 0 auto; }
+  .dp-kicker {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand);
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .docpage h1 {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.25;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .dp-sub {
+    margin: 0;
+    max-width: 78ch;
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .dp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 18px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #0F172A;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .dp-meta b { color: #0F172A; font-weight: 600; }
+
+  .baseline {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .baseline-item { border-left: 2px solid var(--brand); padding-left: 12px; }
+  .baseline-label { display: block; font-size: 12px; color: var(--ink-3); margin-bottom: 3px; }
+  .baseline-value { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+
+  .nongoals {
+    margin-top: 18px;
+    padding: 14px 18px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-left: 3px solid #64748B;
+    border-radius: var(--radius);
+  }
+  .nongoals-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .nongoals ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin: 22px 0 10px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .spec-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+  }
+  .spec-table th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding: 11px 12px 9px 0;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .spec-table td {
+    padding: 13px 12px 13px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    line-height: 1.65;
+  }
+  .spec-table tbody tr.spec-row { cursor: pointer; }
+  .spec-table tbody tr.spec-row:hover td { background: #F8FAFC; }
+  .spec-table .group-hd th {
+    padding: 20px 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0F172A;
+    border-bottom: 1px solid #0F172A;
+  }
+  .no-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--annot);
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+  }
+  .no-plain {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-3);
+    padding-left: 4px;
+  }
+  .type-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .type-pill.add { background: #ECFDF5; color: #047857; }
+  .type-pill.mod { background: #FFF1F2; color: #BE123C; }
+  .type-pill.keep { background: #EFF6FF; color: #1D4ED8; }
+  .ba-inline { display: flex; gap: 8px; align-items: baseline; margin: 2px 0; }
+  .ba-inline .tag {
+    flex: none;
+    font-size: 11px;
+    padding: 0 5px;
+    border-radius: 2px;
+    background: #F1F5F9;
+    color: var(--ink-2);
+  }
+  .ba-inline .tag.after { background: #FFF1F2; color: #BE123C; }
+  .ba-inline .tag.add { background: #ECFDF5; color: #047857; }
+  .ba-inline .tag.keep { background: #EFF6FF; color: #1D4ED8; }
+  .ba-inline .txt-old { color: var(--ink-3); }
+  .ba-inline .txt-new { color: var(--ink); font-weight: 500; }
+  .rule-hint { margin-top: 4px; font-size: 12px; color: var(--ink-3); }
+
+  /* 接口文档专属排版 */
+  .api-section {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .api-section:first-of-type { border-top: 0; padding-top: 12px; }
+  .api-hd {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .api-hd h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+  .api-method {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: var(--brand);
+    color: #FFFFFF;
+  }
+  .api-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 18px;
+    padding: 12px 16px;
+    background: #F8FAFC;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    margin-bottom: 16px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+  .api-meta-grid b { color: var(--ink); font-weight: 600; }
+  .api-sub-h {
+    margin: 18px 0 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .api-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    border: 1px solid var(--line);
+  }
+  .api-table th {
+    background: #F5F6F8;
+    color: var(--ink-2);
+    font-weight: 600;
+    padding: 9px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .api-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .api-table tr.row-new td {
+    background: #ECFDF5;
+  }
+  .api-table code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #0F172A;
+    font-weight: 600;
+  }
+  .code-box {
+    position: relative;
+    background: #0F172A;
+    color: #E2E8F0;
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    margin: 8px 0 14px;
+  }
+  .code-box .hl-add {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.22);
+    color: #6EE7B7;
+    padding: 0 4px;
+    border-radius: 2px;
+  }
+  .copy-code-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    height: 24px;
+    padding: 0 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #CBD5E1;
+    font-size: 11px;
+  }
+  .copy-code-btn:hover { background: rgba(255, 255, 255, 0.18); color: #FFFFFF; }
+
+  /* ================= 6. 就地改前/改后对比 & 红标系统 ================= */
+  .annot-host { position: relative; }
+  .annot-host::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--annot);
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .annot-badge {
+    position: absolute;
+    top: -11px;
+    left: -11px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--annot);
+    color: #FFFFFF;
+    border: 2px solid #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    z-index: 15;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.35);
+    transition: transform 0.15s;
+  }
+  .annot-badge:hover { transform: scale(1.12); }
+  .annot-badge.right { left: auto; right: -10px; }
+  .annot-badge.inline {
+    position: static;
+    width: 20px;
+    height: 20px;
+    font-size: 10.5px;
+    margin-left: 2px;
+    flex: none;
+    box-shadow: none;
+  }
+  .annot-flash::after { animation: annotFlash 0.85s ease 2; }
+  @keyframes annotFlash {
+    50% { box-shadow: 0 0 0 7px rgba(225, 29, 72, 0.28); border-color: #FB7185; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .annot-flash::after { animation: none; box-shadow: 0 0 0 5px rgba(225, 29, 72, 0.25); }
+  }
+
+  [data-diff="add"] {
+    border: 1px dashed var(--diff-add);
+    background: var(--diff-add-bg);
+    border-radius: 3px;
+  }
+  [data-diff="mod"] {
+    border: 1px dashed var(--diff-mod);
+    background: var(--diff-mod-bg);
+    border-radius: 3px;
+  }
+  .diff-tag {
+    font-style: normal;
+    font-size: 10.5px;
+    line-height: 16px;
+    font-weight: 600;
+    padding: 0 5px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+  .diff-tag.add { background: var(--diff-add); color: #FFFFFF; }
+  .diff-tag.mod { background: var(--diff-mod); color: #FFFFFF; }
+
+  [data-proto-only] {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px 2px 3px;
+    border: 1px dashed var(--demo);
+    background: var(--demo-bg);
+    color: #5B21B6;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 18px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  [data-proto-only]::before {
+    content: "原型";
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--demo);
+    color: #FFFFFF;
+    font-size: 10px;
+    line-height: 16px;
+    font-weight: 600;
+  }
+  [data-proto-only]:hover { background: #EDE9FE; }
+
+  /* 纯净态 */
+  body.mode-clean .annot-host::after,
+  body.mode-clean .annot-badge,
+  body.mode-clean .diff-tag,
+  body.mode-clean .modal-demo-bar,
+  body.mode-clean [data-proto-only] {
+    display: none !important;
+  }
+  body.mode-clean [data-diff="add"],
+  body.mode-clean [data-diff="mod"] {
+    border-color: transparent !important;
+    background: transparent !important;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* ================= 7. 原生 <dialog> 右侧需求抽屉 ================= */
+  dialog.spec-drawer {
+    margin: 0 0 0 auto;
+    width: 440px;
+    max-width: 94vw;
+    height: 100vh;
+    max-height: 100vh;
+    border: 0;
+    padding: 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: -16px 0 44px rgba(15, 23, 42, 0.18);
+    display: flex;
+    flex-direction: column;
+  }
+  dialog.spec-drawer:not([open]) { display: none; }
+  dialog.spec-drawer::backdrop { background: rgba(15, 23, 42, 0.28); }
+  .drawer-head {
+    background: linear-gradient(125deg, #1E3A5F 0%, var(--brand) 100%);
+    color: #FFFFFF;
+    padding: 18px 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: none;
+  }
+  .drawer-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--annot);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .drawer-kicker { font-size: 11.5px; opacity: 0.78; margin-bottom: 2px; }
+  .drawer-head h3 { margin: 0; font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+  .drawer-close {
+    margin-left: auto;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    font-size: 18px;
+    line-height: 1;
+    flex: none;
+  }
+  .drawer-close:hover { background: rgba(255, 255, 255, 0.28); }
+  .drawer-body { flex: 1; overflow: auto; padding: 18px 20px 26px; }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .meta-pill { font-size: 12px; padding: 3px 9px; border-radius: var(--radius); background: #F1F5F9; color: var(--ink-2); }
+  .ba-stack { display: grid; gap: 10px; margin-bottom: 18px; }
+  .ba-box { border-radius: var(--radius); padding: 10px 12px; font-size: 13px; line-height: 1.65; }
+  .ba-box.old { background: #F8FAFC; border: 1px solid #E2E8F0; color: var(--ink-2); }
+  .ba-box.new { background: #FFF5F6; border: 1px solid #FECDD3; color: #881337; }
+  .ba-box.add { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+  .ba-box.keep { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1E3A8A; }
+  .ba-lab { display: inline-block; font-size: 11px; font-weight: 600; margin-bottom: 4px; }
+  .drawer-sec { margin-top: 16px; }
+  .drawer-sec h4 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .drawer-sec h4::before { content: ""; width: 3px; height: 12px; background: var(--brand); border-radius: 1px; }
+  .drawer-sec ol, .drawer-sec ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+  .check-list { list-style: none; padding-left: 0 !important; }
+  .check-list li { position: relative; padding-left: 18px; }
+  .check-list li::before { content: "✓"; position: absolute; left: 0; color: var(--diff-add); font-weight: 700; }
+  .drawer-foot {
+    border-top: 1px solid var(--line);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    background: var(--surface);
+  }
+  .drawer-nav { display: flex; gap: 6px; margin-right: auto; }
+
+  /* ================= 8. 底部悬浮工具条 & Toast ================= */
+  .proto-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 60;
+    background: var(--bar-bg);
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.34);
+    font-size: 12.5px;
+    max-width: calc(100vw - 20px);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .proto-label { color: #94A3B8; padding: 0 8px; font-size: 11.5px; }
+  .proto-btn {
+    border: 0;
+    background: transparent;
+    color: #CBD5E1;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .proto-btn:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+  .proto-btn.active { background: var(--brand); color: #FFFFFF; font-weight: 500; }
+  .proto-btn.mode-on { background: rgba(225, 29, 72, 0.9); color: #FFFFFF; }
+  .proto-sep { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); margin: 0 4px; flex: none; }
+  .proto-hint { color: #94A3B8; padding: 0 8px 0 4px; font-size: 11.5px; }
+
+  .toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0F172A;
+    color: #FFFFFF;
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    z-index: 120;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+    max-width: 90vw;
+  }
+
+  @media (max-width: 960px) {
+    .ev-nav { display: none; }
+    .ev-rail { display: none; }
+  }
+  @media (max-width: 680px) {
+    .detail-images { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= 极星Master 业务壳（1:1 还原报警记录页） ================= -->
+<div id="app-shell">
+  <header class="ev-header">
+    <div class="ev-brand">
+      <svg class="ev-logo-hex" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="#38BDF8" stroke-width="2" fill="rgba(56,189,248,0.16)"/>
+        <polygon points="16,8 23,12 23,20 16,24 9,20 9,12" stroke="#FFFFFF" stroke-width="1.5" fill="none"/>
+        <circle cx="16" cy="16" r="2.2" fill="#38BDF8"/>
+      </svg>
+      <div class="ev-brand-txt">
+        <span class="ev-brand-cn">极星</span>
+        <span class="ev-brand-sub">极星Master</span>
+      </div>
+    </div>
+
+    <nav class="ev-nav" aria-label="顶栏导航">
+      <span class="ev-nav-item">数据看板</span>
+      <span class="ev-nav-item">星际大模型 <span class="ev-caret">∨</span></span>
+      <span class="ev-nav-item">算法中心 <span class="ev-caret">∨</span></span>
+      <span class="ev-nav-item active">预警中心 <span class="ev-caret">∨</span></span>
+      <span class="ev-nav-item">接入中心 <span class="ev-caret">∨</span></span>
+      <span class="ev-nav-item">管理中心 <span class="ev-caret">∨</span></span>
+      <span class="ev-nav-item">应用中心</span>
+    </nav>
+
+    <div class="ev-user">
+      <span>Administrator <span class="ev-caret">∨</span></span>
+      <span class="ev-bell" aria-label="消息通知">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 01-3.46 0"/>
+        </svg>
+        <span class="ev-bell-dot"></span>
+      </span>
+    </div>
+  </header>
+
+  <div class="ev-shell">
+    <aside class="ev-rail" aria-label="快捷导航">
+      <div class="rail-item">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+        <span>星际大...</span>
+      </div>
+      <div class="rail-item">
+        <svg viewBox="0 0 24 24"><polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/></svg>
+        <span>场景提...</span>
+      </div>
+      <div class="rail-item">
+        <svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7V5a3 3 0 016 0v2"/></svg>
+        <span>算法商城</span>
+      </div>
+      <div class="rail-item">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M8 10h8M8 14h5"/></svg>
+        <span>算法仓库</span>
+      </div>
+      <div class="rail-item">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+        <span>算法配置</span>
+      </div>
+      <div class="rail-item">
+        <svg viewBox="0 0 24 24"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+        <span>我的算法</span>
+      </div>
+      <div class="rail-item active">
+        <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 00-6 6v4l-2 2h16l-2-2V9a6 6 0 00-6-6z"/><path d="M10 19a2 2 0 004 0"/></svg>
+        <span>报警记录</span>
+      </div>
+      <div class="rail-add">+</div>
+    </aside>
+
+    <main class="ev-main" id="view-alarm">
+      <div class="ev-crumb">预警中心 <span>&gt;</span> <b>报警记录</b></div>
+
+      <div class="filter-area">
+        <!-- 筛选第 1 行：时间 + 处理状态 + 新增二级属性筛选 + 更多操作 + 设备ID搜索 -->
+        <div class="filter-row">
+          <div class="tab-group" id="dateTabs">
+            <button type="button" class="tab-group-btn active" data-date="today">今天</button>
+            <button type="button" class="tab-group-btn" data-date="7d">近7天</button>
+            <button type="button" class="tab-group-btn" data-date="30d">近30天</button>
+          </div>
+
+          <div class="date-range-box">
+            <span>2026-12-25 00:00:00</span>
+            <span class="sep">-</span>
+            <span>2026-12-25 23:59:59</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
+            </svg>
+          </div>
+
+          <div class="tab-group" id="statusTabs">
+            <button type="button" class="tab-group-btn" data-status="all">全部状态</button>
+            <button type="button" class="tab-group-btn active" data-status="handled">已处理</button>
+            <button type="button" class="tab-group-btn" data-status="unhandled">未处理</button>
+          </div>
+
+          <!-- 新增改造点 03：选中「已处理」时展示二级处理属性筛选 -->
+          <div class="sub-attr-filter" id="subAttrFilter" data-diff="add" data-note="R03">
+            <span class="sub-attr-label">处理属性：</span>
+            <div class="sub-attr-group" id="attrTabs">
+              <button type="button" class="sub-attr-btn active" data-attr="all">全部 <span class="cnt" id="cnt-all"></span></button>
+              <button type="button" class="sub-attr-btn" data-attr="false_alarm">误报 <span class="cnt" id="cnt-false_alarm"></span></button>
+              <button type="button" class="sub-attr-btn" data-attr="immediate">立即处理 <span class="cnt" id="cnt-immediate"></span></button>
+              <button type="button" class="sub-attr-btn" data-attr="defect">生成缺陷 <span class="cnt" id="cnt-defect"></span></button>
+            </div>
+            <i class="diff-tag add">新增</i>
+          </div>
+
+          <span class="spacer"></span>
+
+          <button type="button" class="ev-btn" id="btnMoreOps">更多操作 ∨</button>
+          <div class="ev-search">
+            <input type="text" id="deviceSearch" placeholder="请输入设备ID" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 筛选第 2 行：算法 + 设备 + 标签 + 查询/重置 + 全选/视图切换 -->
+        <div class="filter-row">
+          <div class="tab-group">
+            <button type="button" class="tab-group-btn active">全部算法</button>
+            <button type="button" class="tab-group-btn">现有算法</button>
+            <button type="button" class="tab-group-btn">已删除算法</button>
+          </div>
+
+          <div class="tab-group">
+            <button type="button" class="tab-group-btn active">全部设备</button>
+            <button type="button" class="tab-group-btn">设备搜索</button>
+            <button type="button" class="tab-group-btn">设备组搜索</button>
+            <button type="button" class="tab-group-btn">已删除设备</button>
+          </div>
+
+          <select class="ev-select" aria-label="标签筛选">
+            <option>全部标签</option>
+          </select>
+
+          <button type="button" class="ev-btn primary" id="btnQuery">查 询</button>
+          <button type="button" class="ev-btn" id="btnResetFilter">重置</button>
+
+          <button type="button" data-proto-only id="demoOpenUnhandled">演示：打开未处理报警弹窗</button>
+          <button type="button" data-proto-only id="demoOpenHandled">演示：打开已处理报警弹窗</button>
+
+          <span class="spacer"></span>
+
+          <label class="check-all-lbl">
+            <input type="checkbox" id="chkAll" />
+            <span>全选</span>
+          </label>
+          <div class="view-switch" id="viewSwitch">
+            <button type="button" class="view-switch-btn" data-layout="table" title="列表视图" aria-label="列表视图">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 5h14v2H3V5zm0 4h14v2H3V9zm0 4h14v2H3v-2z"/></svg>
+            </button>
+            <button type="button" class="view-switch-btn active" data-layout="card" title="卡片视图" aria-label="卡片视图">
+              <svg viewBox="0 0 20 20" fill="currentColor"><path d="M3 3h6v6H3V3zm8 0h6v6h-6V3zM3 11h6v6H3v-6zm8 0h6v6h-6v-6z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 卡片视图容器 -->
+      <div class="card-grid" id="cardGrid"></div>
+
+      <!-- 列表视图容器（还原真实 10 列） -->
+      <div class="table-wrap" id="tableWrap" hidden>
+        <table class="ev-table">
+          <thead>
+            <tr>
+              <th style="width:40px"><input type="checkbox" aria-label="全选表格"></th>
+              <th>报警事件</th>
+              <th>设备ID</th>
+              <th>设备名称</th>
+              <th>报警位置</th>
+              <th>报警时间 ↕</th>
+              <th>报警图片</th>
+              <th>
+                <span data-diff="mod" data-note="R04" data-note-pos="inline" style="display:inline-flex;align-items:center;gap:4px;padding:1px 4px;">
+                  <span>处理状态</span>
+                  <i class="diff-tag mod">增属性标签</i>
+                </span>
+              </th>
+              <th style="width:70px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="empty-box" id="emptyBox" hidden>暂无符合当前筛选条件的报警记录</div>
+
+      <!-- 分页栏与版权 -->
+      <div class="ev-pager">
+        <span id="totalText">共 12 条</span>
+        <div class="pager-right">
+          <select class="ev-select" style="height:26px;padding:0 8px;">
+            <option>12 条/页</option>
+            <option>24 条/页</option>
+          </select>
+          <button type="button" class="pager-btn" disabled>«</button>
+          <button type="button" class="pager-btn" disabled>&lt;</button>
+          <input type="text" class="pager-inp" value="1" aria-label="当前页" />
+          <span>/ 1 页</span>
+          <button type="button" class="pager-btn" disabled>&gt;</button>
+          <button type="button" class="pager-btn" disabled>»</button>
+        </div>
+      </div>
+      <div class="ev-copy">©2013-2025 ExtremeVision. All Rights Reserved. 山东极视角科技股份有限公司</div>
+    </main>
+  </div>
+</div>
+
+<!-- ================= 报警详情弹窗（1:1 还原 极星Master 弹窗 + 处理属性选项） ================= -->
+<div class="modal-mask" id="detailModal" hidden role="dialog" aria-modal="true" aria-labelledby="dmTitle">
+  <div class="detail-modal">
+    <div class="detail-head">
+      <h3 id="dmTitle">安全帽识别</h3>
+      <button type="button" class="detail-close" id="btnCloseDetail" aria-label="关闭">×</button>
+    </div>
+
+    <div class="detail-body">
+      <div class="detail-meta-1">
+        <div>
+          算法信息：<span id="dmAlgo">9511-安全帽识别-25584</span>
+          <button type="button" class="algo-copy" id="btnCopyAlgo" title="复制算法信息">❐</button>
+          <span style="margin-left:14px;color:var(--ink-3)">报警ID：<code id="dmAlarmId" style="font-family:var(--font-mono);color:var(--ink-2)">ALM20261225140632001</code></span>
+        </div>
+        <div class="detail-pager">
+          <button type="button" class="ev-btn" id="btnPrevAlarm">上一条</button>
+          <button type="button" class="ev-btn" id="btnNextAlarm">下一条</button>
+        </div>
+      </div>
+
+      <div class="detail-meta-2">
+        <span>报警时间：<b id="dmTime" style="font-weight:400;color:var(--ink)">2026-12-25 14:06:32</b></span>
+        <span>报警位置：<b id="dmLoc" style="font-weight:400;color:var(--ink)">Pic展厅内部靠后</b></span>
+      </div>
+
+      <div class="detail-images">
+        <figure class="detail-fig">
+          <div class="detail-img-box" id="dmOrigImg"></div>
+          <figcaption>原始图片</figcaption>
+        </figure>
+        <figure class="detail-fig">
+          <div class="detail-img-box" id="dmAlarmImg"></div>
+          <figcaption>报警图片</figcaption>
+        </figure>
+      </div>
+
+      <div class="detail-rows">
+        <!-- 未处理态：保留「报警处理」文本输入 + 下方新增 3 个处理属性选项 -->
+        <div id="unhandledBlock">
+          <div class="d-row" style="margin-bottom:10px;">
+            <span class="d-label">报警处理：</span>
+            <div class="d-content">
+              <div class="opinion-inp-wrap">
+                <input id="dmOpinionInput" type="text" maxlength="50" placeholder="请输入报警处理（选填）" />
+                <span class="opinion-cnt" id="dmOpinionCnt">0/50</span>
+              </div>
+              <button type="button" class="ev-btn" id="btnSnap">点击抓图</button>
+              <button type="button" class="ev-btn primary" id="btnDoHandle">处理</button>
+            </div>
+          </div>
+
+          <!-- 新增改造点 01：在处理意见下方增加三个属性选项 -->
+          <div class="d-row">
+            <span class="d-label">处理属性：</span>
+            <div class="d-content">
+              <div class="attr-radio-box" id="dmAttrGroup" data-diff="add" data-note="R01">
+                <label class="attr-radio-item">
+                  <input type="radio" name="handleAttr" value="false_alarm" />
+                  <span>误报</span>
+                </label>
+                <label class="attr-radio-item">
+                  <input type="radio" name="handleAttr" value="immediate" />
+                  <span>立即处理</span>
+                </label>
+                <label class="attr-radio-item">
+                  <input type="radio" name="handleAttr" value="defect" />
+                  <span>生成缺陷</span>
+                </label>
+                <i class="diff-tag add">新增 · 必选</i>
+                <span class="attr-req-tip">（归属「已处理」状态属性，点击「处理」后同步推送第三方）</span>
+              </div>
+            </div>
+          </div>
+          <div class="attr-err-msg" id="dmAttrErr" hidden>请先选择处理属性（误报 / 立即处理 / 生成缺陷）</div>
+        </div>
+
+        <!-- 已处理态：展示「已处理」+ 对应属性标签 + 处理时间 + 报警处理文本 -->
+        <div id="handledBlock" hidden>
+          <div class="d-row" style="margin-bottom:10px;">
+            <span class="d-label">处理状态：</span>
+            <div class="d-content">
+              <div class="handled-status-box" id="dmHandledStatus" data-diff="mod" data-note="R02">
+                <span class="handled-ok-txt">已处理</span>
+                <span class="attr-pill defect" id="dmHandledAttrPill">生成缺陷</span>
+                <span class="handled-time" id="dmHandledTime">2026-12-25 14:10:05</span>
+                <i class="diff-tag mod">新增属性展示</i>
+              </div>
+            </div>
+          </div>
+          <div class="d-row">
+            <span class="d-label">报警处理：</span>
+            <div class="d-content">
+              <span id="dmHandledOpinion" style="color:var(--ink)">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 评审态演示胶囊 -->
+      <div class="modal-demo-bar">
+        <button type="button" data-proto-only id="demoSwitchUnhandled">演示：切至未处理态</button>
+        <button type="button" data-proto-only id="demoSwitchHandled">演示：切至已处理态</button>
+        <button type="button" data-proto-only id="demoViewPushApi">演示：查看处理状态推送接口定义</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 独立页：接口文档（原转发接口增报警ID + 新增处理状态推送接口） ================= -->
+<section class="docpage" id="view-api" hidden>
+  <div class="doc-inner">
+    <div class="dp-kicker">API SPECIFICATION · 极星平台报警回调接口扩展</div>
+    <h1>报警转发与处理状态推送接口定义</h1>
+    <p class="dp-sub">
+      沿用《极视角极星平台_报警转发相关接口文档》既有规范（HTTP POST、<code>application/json</code>、响应码 <code>1000</code> 成功 / <code>9999</code> 失败）：
+      ① 原「4.1 报警转发接口（Callback）」新增 <code>alarmId</code>（报警ID）；② 新增「4.3 报警处理状态推送接口（Callback）」，用于将「已处理」及属性（误报 / 立即处理 / 生成缺陷）推送给第三方系统。
+    </p>
+    <div class="dp-meta">
+      <span>修订版本 <b>v7.5 扩展（05）</b></span>
+      <span>更新日期 <b>2026-12-25</b></span>
+      <span>协议规范 <b>HTTP POST · application/json</b></span>
+    </div>
+
+    <!-- 4.1 原报警转发接口改造 -->
+    <div class="api-section" id="api-sec-callback">
+      <div class="api-hd">
+        <span class="api-method">POST</span>
+        <h2>4.1 报警转发接口（Callback）— 新增 alarmId 字段</h2>
+        <span class="type-pill mod">原接口增量修改 · R05</span>
+      </div>
+      <div class="api-meta-grid">
+        <div><b>接口地址：</b>第三方回调 URL（预警中心 → 报警配置 → 上报配置）</div>
+        <div><b>请求方式：</b>POST · <code>application/json</code></div>
+        <div><b>变更说明：</b>在原请求 Body 中新增必传字段 <code>alarmId</code>，其余既有字段完全兼容不变</div>
+      </div>
+
+      <div class="api-sub-h">新增与关键请求参数（绿色行为本次新增）</div>
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th style="width:150px">参数名称</th>
+            <th>参数说明</th>
+            <th style="width:80px">请求类型</th>
+            <th style="width:64px">必须</th>
+            <th style="width:90px">数据类型</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-new">
+            <td><code>alarmId</code> <span class="diff-tag add">新增</span></td>
+            <td>报警记录唯一ID（全局唯一字符串），用于与「4.3 报警处理状态推送接口」关联同一条报警记录</td>
+            <td>body</td>
+            <td>true</td>
+            <td>String</td>
+          </tr>
+          <tr><td><code>algoId</code></td><td>算法 ID（既有字段，保持不变）</td><td>body</td><td>true</td><td>int</td></tr>
+          <tr><td><code>cid</code></td><td>设备 ID（既有字段，保持不变）</td><td>body</td><td>true</td><td>String</td></tr>
+          <tr><td><code>cameraCode</code></td><td>设备编码（既有字段，保持不变）</td><td>body</td><td>false</td><td>String</td></tr>
+          <tr><td><code>timeStamp</code></td><td>算法分析时间戳，1970-01-01 00:00:00 至今秒数（既有字段）</td><td>body</td><td>true</td><td>int</td></tr>
+          <tr><td><code>algoName</code> / <code>deviceName</code> / <code>srcpicUrl</code> / <code>picUrl</code> / <code>data</code> 等</td><td>其余 15 个原有字段名称、类型与含义均保持不变</td><td>body</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+
+      <div class="api-sub-h">请求示例（增量片段）</div>
+      <div class="code-box">
+        <button type="button" class="copy-code-btn" data-copy-id="code-cb-req">复制 JSON</button>
+<pre id="code-cb-req" style="margin:0">{
+<span class="hl-add">  "alarmId": "ALM20261225140632001",</span>
+  "algoId": 9510,
+  "cid": "Piczhanting29",
+  "cameraCode": "CAM_ZJ_029",
+  "cidUrl": "rtsp://admin:xxg123456@192.168.1.23:554/Streaming/Channels/101",
+  "timeStamp": 1798178792,
+  "algoName": "安全帽识别",
+  "deviceName": "Pic展厅内部",
+  "srcpicName": "20261225140632_226456_29_in.jpg",
+  "srcpicUrl": "http://192.168.1.164/storage/callback_image/2026-12-25/29/in.jpg",
+  "picName": "20261225140632_226456_29_out.jpg",
+  "picUrl": "http://192.168.1.164/storage/callback_image/2026-12-25/29/out.jpg",
+  "data": { "...": "同原算法输出结构" }
+}</pre>
+      </div>
+    </div>
+
+    <!-- 4.3 新增报警处理状态推送接口 -->
+    <div class="api-section" id="api-sec-status">
+      <div class="api-hd">
+        <span class="api-method">POST</span>
+        <h2>4.3 报警处理状态推送接口（Callback）</h2>
+        <span class="type-pill add">新增接口 · R06</span>
+      </div>
+      <div class="api-meta-grid">
+        <div><b>接口功能：</b>当报警在极星平台完成处理后，主动推送报警记录 ID、处理状态、处理属性及处理时间至第三方系统</div>
+        <div><b>接口地址：</b>第三方 URL（建议在「预警中心 → 报警配置 → 上报配置」中配置处理状态推送地址）</div>
+        <div><b>请求方式：</b>POST · <code>application/json</code></div>
+        <div><b>触发时机：</b>单条处理或批量处理提交成功后异步触发；超时建议 5s，失败按指数退避最多重试 3 次（10s / 30s / 60s）</div>
+      </div>
+
+      <div class="api-sub-h">请求参数（Body · application/json）</div>
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th style="width:155px">参数名称</th>
+            <th>参数说明</th>
+            <th style="width:80px">请求类型</th>
+            <th style="width:64px">必须</th>
+            <th style="width:90px">数据类型</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-new">
+            <td><code>alarmId</code></td>
+            <td>报警记录唯一ID，与 4.1 报警转发接口推送的 <code>alarmId</code> 严格一致</td>
+            <td>body</td>
+            <td>true</td>
+            <td>String</td>
+          </tr>
+          <tr class="row-new">
+            <td><code>handleStatus</code></td>
+            <td>处理状态：<code>1</code>-已处理（预留 <code>0</code>-未处理）</td>
+            <td>body</td>
+            <td>true</td>
+            <td>int</td>
+          </tr>
+          <tr class="row-new">
+            <td><code>handleType</code></td>
+            <td>已处理属性编码：<code>1</code>-误报；<code>2</code>-立即处理；<code>3</code>-生成缺陷</td>
+            <td>body</td>
+            <td>true</td>
+            <td>int</td>
+          </tr>
+          <tr class="row-new">
+            <td><code>handleTypeName</code></td>
+            <td>已处理属性名称：<code>"误报"</code> / <code>"立即处理"</code> / <code>"生成缺陷"</code>（便于接收方直接展示）</td>
+            <td>body</td>
+            <td>true</td>
+            <td>String</td>
+          </tr>
+          <tr class="row-new">
+            <td><code>handleTime</code></td>
+            <td>处理时间戳，1970-01-01 00:00:00 至今的秒数（与 4.1 <code>timeStamp</code> 口径一致）</td>
+            <td>body</td>
+            <td>true</td>
+            <td>int</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="api-sub-h">响应参数（与 4.1 报警转发接口完全一致）</div>
+      <table class="api-table">
+        <thead>
+          <tr>
+            <th style="width:155px">参数名称</th>
+            <th>说明</th>
+            <th style="width:120px">类型</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>message</code></td><td>提示信息</td><td>String</td></tr>
+          <tr><td><code>status_code</code></td><td>状态码（<code>1000</code> 成功；<code>9999</code> 失败）</td><td>int32</td></tr>
+        </tbody>
+      </table>
+
+      <div class="api-sub-h">请求示例</div>
+      <div class="code-box">
+        <button type="button" class="copy-code-btn" data-copy-id="code-status-req">复制 JSON</button>
+<pre id="code-status-req" style="margin:0">{
+  "alarmId": "ALM20261225140632001",
+  "handleStatus": 1,
+  "handleType": 3,
+  "handleTypeName": "生成缺陷",
+  "handleTime": 1798179120
+}</pre>
+      </div>
+
+      <div class="api-sub-h">响应示例</div>
+      <div class="code-box">
+        <button type="button" class="copy-code-btn" data-copy-id="code-status-resp">复制 JSON</button>
+<pre id="code-status-resp" style="margin:0">{
+  "message": "操作成功",
+  "status_code": 1000
+}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 独立页：需求清单（合体版模板标准） ================= -->
+<section class="docpage" id="view-spec" hidden>
+  <div class="doc-inner" id="specDocRoot"></div>
+</section>
+
+<!-- ================= 原生右侧需求抽屉 ================= -->
+<dialog class="spec-drawer" id="specDrawer" aria-labelledby="drawerTitle"></dialog>
+
+<!-- ================= 底部悬浮深色工具条 ================= -->
+<div class="proto-bar" role="navigation" aria-label="原型导航与模式切换">
+  <span class="proto-label">河北中科项目原型</span>
+  <button class="proto-btn active" data-view="alarm" type="button">报警记录</button>
+  <button class="proto-btn" data-view="modal" type="button">报警详情弹窗</button>
+  <span class="proto-sep"></span>
+  <button class="proto-btn" data-view="api" type="button">接口文档 (2)</button>
+  <button class="proto-btn" data-view="spec" type="button">需求清单 <span id="specCountBadge"></span></button>
+  <span class="proto-sep"></span>
+  <button class="proto-btn mode-on" id="modeToggle" type="button" aria-pressed="true">评审态</button>
+  <span class="proto-hint">点红标看改动</span>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- =========================================================
+     单一数据源（Single Source of Truth）
+     ========================================================= -->
+<script type="application/json" id="proto-spec">
+{
+  "meta": {
+    "kicker": "需求清单 · 极星Master 报警处理属性与状态推送",
+    "title": "极星Master · 报警处理属性分类、筛选及状态推送改造",
+    "summary": "基于极星Master实际「预警中心 > 报警记录」页面与「报警详情」弹窗改造：为「已处理」状态新增三个处理属性（误报 / 立即处理 / 生成缺陷），保留原「报警处理」文本输入；在报警记录页支持已处理态下的属性二级筛选与展示；同步扩展报警转发接口增加报警ID，并新增处理状态推送接口。",
+    "version": "v1.0",
+    "updated": "2026-12-25",
+    "baseline": [
+      { "label": "基准页面", "value": "极星Master · 预警中心 > 报警记录" },
+      { "label": "新增处理属性", "value": "1-误报 / 2-立即处理 / 3-生成缺陷" },
+      { "label": "筛选联动", "value": "状态选中「已处理」后展开属性二级筛选" },
+      { "label": "接口改动", "value": "原转发加 alarmId + 新增处理状态推送接口" }
+    ],
+    "nonGoals": [
+      "「点击抓图」按钮位置与功能保持不变。",
+      "未选中「已处理」状态（如选中「全部状态」或「未处理」）时，不展示二级属性筛选条，避免无效组合。",
+      "历史已处理存量数据若无处理属性字段，列表展示「已处理」（不强行补默认属性），筛选「全部」时正常可见。"
+    ]
+  },
+  "groups": ["报警详情弹窗改造", "报警记录筛选与展示", "回调与推送接口"],
+  "notes": [
+    {
+      "id": "R01",
+      "no": "01",
+      "group": "报警详情弹窗改造",
+      "view": "modal",
+      "overlay": "openUnhandled",
+      "type": "新增",
+      "title": "处理意见下方新增「误报 / 立即处理 / 生成缺陷」单选属性",
+      "loc": "报警详情弹窗（未处理态）",
+      "priority": "P0",
+      "owner": "前端 / 后端",
+      "before": "未处理态仅包含「报警处理」文本输入框（0/50）与「点击抓图」「处理」按钮，无法区分已处理的业务属性。",
+      "after": "保留「报警处理」文本框（选填，仍限 50 字），在其正下方新增「处理属性」单选组：误报 / 立即处理 / 生成缺陷（必选其一），点击「处理」一并提交。",
+      "rules": [
+        "三个选项互斥单选，分别对应后端枚举：1-误报、2-立即处理、3-生成缺陷。",
+        "点击「处理」时校验必须已选中其一；未选择时阻断提交并提示「请先选择处理属性」。",
+        "原「报警处理」文本输入框保留作为补充说明（选填，不填也可直接提交；上限仍为 50 字）。",
+        "如使用「更多操作 → 处理」批量处理多条报警，弹窗内同步提供该三选一必选属性与选填处理意见。"
+      ],
+      "accept": [
+        "未选属性直接点「处理」时阻断提交并给出提示。",
+        "选中「生成缺陷」且文本框留空或填入备注后点「处理」，成功变为「已处理」并保存对应属性。"
+      ]
+    },
+    {
+      "id": "R02",
+      "no": "02",
+      "group": "报警详情弹窗改造",
+      "view": "modal",
+      "overlay": "openHandled",
+      "type": "修改",
+      "title": "已处理态回显对应处理属性标签",
+      "loc": "报警详情弹窗（已处理态）",
+      "priority": "P0",
+      "owner": "前端",
+      "before": "已处理态展示「处理状态：已处理 + 处理时间」与「报警处理：意见文本」。",
+      "after": "在「已处理」文案旁增加对应的属性标签（误报 / 立即处理 / 生成缺陷），历史无属性记录兼容仅展示「已处理 + 处理时间」。",
+      "rules": [
+        "属性标签使用语义色区分：误报（中性灰）、立即处理（品牌蓝）、生成缺陷（警示橙）。",
+        "「报警处理」意见文本原样回显；未填写意见时展示「--」。"
+      ],
+      "accept": [
+        "处理完成后弹窗立即切换为已处理态，正确展示所选属性标签、处理时间与意见文本。"
+      ]
+    },
+    {
+      "id": "R03",
+      "no": "03",
+      "group": "报警记录筛选与展示",
+      "view": "alarm",
+      "overlay": "showHandledFilter",
+      "type": "新增",
+      "title": "「已处理」状态下新增处理属性二级筛选",
+      "loc": "报警记录页 · 筛选第 1 行",
+      "priority": "P0",
+      "owner": "前端 / 后端",
+      "before": "状态筛选仅支持「全部状态」「已处理」「未处理」一级切换。",
+      "after": "当状态选中「已处理」时，在状态组右侧联动展示处理属性二级筛选：全部 / 误报 / 立即处理 / 生成缺陷。",
+      "rules": [
+        "仅在状态切换为「已处理」时展示二级筛选；切回「全部状态」或「未处理」时自动隐藏并重置属性筛选为「全部」。",
+        "点击「重置」按钮时，状态与属性筛选一并恢复默认。",
+        "后端报警记录查询接口增加可选参数 handleType（1/2/3），仅在查询已处理状态时生效。"
+      ],
+      "accept": [
+        "点击「已处理」后出现「全部 / 误报 / 立即处理 / 生成缺陷」，点选任意项列表与卡片实时筛选对应记录。",
+        "切换到「未处理」或「全部状态」后，二级属性筛选自动隐藏。"
+      ]
+    },
+    {
+      "id": "R04",
+      "no": "04",
+      "group": "报警记录筛选与展示",
+      "view": "alarm",
+      "overlay": "showTableView",
+      "type": "修改",
+      "title": "卡片视图与列表视图同步展示已处理属性标签",
+      "loc": "报警记录页 · 卡片 / 列表视图",
+      "priority": "P1",
+      "owner": "前端",
+      "before": "卡片底部和表格「处理状态」列仅展示「● 已处理」，无法直观区分处理结果类型。",
+      "after": "已处理记录在卡片底部操作栏左侧与表格「处理状态」列中，均紧跟展示对应属性标签（误报 / 立即处理 / 生成缺陷）。",
+      "rules": [
+        "卡片图片右下角仍保持「● 已处理」绿色角标，不挤占时间戳宽度；属性标签放在卡片底部左侧，与右侧「删除」两端对齐。",
+        "列表视图「处理状态」列展示「● 已处理」+ 属性标签；未处理记录保持「● 未处理」不变。"
+      ],
+      "accept": [
+        "切换卡片视图与列表视图时，已处理报警的属性标签均清晰展示且与详情页一致。"
+      ]
+    },
+    {
+      "id": "R05",
+      "no": "05",
+      "group": "回调与推送接口",
+      "view": "api",
+      "overlay": "scrollApiCallback",
+      "type": "修改",
+      "title": "原「报警转发接口（Callback）」新增 alarmId 字段",
+      "loc": "接口文档 · 4.1 报警转发接口",
+      "priority": "P0",
+      "owner": "后端",
+      "before": "4.1 报警转发接口请求体未携带报警记录主键 ID，第三方收到后续状态推送时无法精确匹配原报警。",
+      "after": "在 4.1 报警转发接口 Body 中新增必传字段 alarmId（String），全局唯一标识该条报警记录。",
+      "rules": [
+        "采用 String 类型传递（避免 64 位长整型在前端/JSON 解析时精度丢失）。",
+        "原接口其余字段名称、结构与响应格式（status_code: 1000/9999）保持完全向下兼容。"
+      ],
+      "accept": [
+        "报警触发转发时，第三方接收到的 JSON 包含非空 alarmId，且与数据库报警记录 ID 一致。"
+      ]
+    },
+    {
+      "id": "R06",
+      "no": "06",
+      "group": "回调与推送接口",
+      "view": "api",
+      "overlay": "scrollApiStatus",
+      "type": "新增",
+      "title": "新增「报警处理状态推送接口（Callback）」",
+      "loc": "接口文档 · 4.3 处理状态推送接口",
+      "priority": "P0",
+      "owner": "后端",
+      "before": "平台处理报警后仅在本地落库，无法自动通知第三方系统更新工单/缺陷状态。",
+      "after": "新增 POST JSON 推送接口：处理成功后异步向第三方回调地址仅推送 5 个核心字段——alarmId、handleStatus、handleType(1/2/3)、handleTypeName、handleTime。",
+      "rules": [
+        "推送地址配置建议放在「预警中心 → 报警配置 → 上报配置」中，支持启用/停用与地址编辑。",
+        "单条处理与批量处理成功后均触发推送；接口响应沿用 status_code=1000 成功、9999 失败。",
+        "异步发送不阻塞前端「处理」响应；请求超时 5s，失败按 10s / 30s / 60s 最多重试 3 次并记录失败日志。"
+      ],
+      "accept": [
+        "在详情页选择「生成缺陷」并点击「处理」后，第三方收到含正确 alarmId 与 handleType=3 的 POST 请求。"
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(() => {
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const SPEC = JSON.parse($('#proto-spec').textContent);
+  const NOTE_MAP = Object.fromEntries(SPEC.notes.map((n) => [n.id, n]));
+  const TYPE_CLASS = { '新增': 'add', '修改': 'mod', '保持': 'keep' };
+
+  const ATTR_META = {
+    false_alarm: { code: 1, name: '误报' },
+    immediate: { code: 2, name: '立即处理' },
+    defect: { code: 3, name: '生成缺陷' }
+  };
+
+  /* ================= 基于真实页面数据构建示例报警（含未处理 + 3类已处理） ================= */
+  const ALARMS = [
+    {
+      id: 'ALM20261225140632001',
+      title: '人员闯入检测',
+      algoInfo: '10001-人员闯入检测(EV-VLM-4B)',
+      algoId: 10001,
+      deviceId: 'Piczhanting29',
+      cameraCode: 'CAM_ZT_029',
+      deviceName: 'Pic展厅内部',
+      location: 'Pic展厅内部靠后',
+      time: '2026-12-25 14:06:32',
+      level: '一级',
+      status: 'handled',
+      handleAttr: 'defect',
+      opinion: '已通知运维班组生成整改缺陷单',
+      handleTime: '2026-12-25 14:10:05',
+      judge: '正报',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140603002',
+      title: '安全帽识别',
+      algoInfo: '9511-安全帽识别-25584',
+      algoId: 9511,
+      deviceId: 'test5830',
+      cameraCode: 'CAM_TEST_5830',
+      deviceName: 'test5830设备名称',
+      location: 'test5830设备位置',
+      time: '2026-12-25 14:06:03',
+      level: '一级',
+      status: 'handled',
+      handleAttr: 'immediate',
+      opinion: '已电话通知现场安全员立即佩戴',
+      handleTime: '2026-12-25 14:08:19',
+      judge: '正报',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140601003',
+      title: '人员闯入检测',
+      algoInfo: '10001-人员闯入检测(EV-VLM-4B)',
+      algoId: 10001,
+      deviceId: 'Piczhanting27',
+      cameraCode: 'CAM_ZT_027',
+      deviceName: 'Pic展厅模型',
+      location: 'Pic展厅模型区域',
+      time: '2026-12-25 14:06:01',
+      level: '',
+      status: 'handled',
+      handleAttr: 'false_alarm',
+      opinion: '玻璃反光导致误识别',
+      handleTime: '2026-12-25 14:07:42',
+      judge: '误报',
+      scene: 'model'
+    },
+    {
+      id: 'ALM20261225140532004',
+      title: '人员闯入检测',
+      algoInfo: '10001-人员闯入检测(EV-VLM-4B)',
+      algoId: 10001,
+      deviceId: 'Piczhanting29',
+      cameraCode: 'CAM_ZT_029',
+      deviceName: 'Pic展厅内部',
+      location: 'Pic展厅内部靠后',
+      time: '2026-12-25 14:05:32',
+      level: '',
+      status: 'handled',
+      handleAttr: 'false_alarm',
+      opinion: '',
+      handleTime: '2026-12-25 14:06:50',
+      judge: '误报',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140531005',
+      title: '人员闯入检测',
+      algoInfo: '10001-人员闯入检测(EV-VLM-4B)',
+      algoId: 10001,
+      deviceId: 'test5830',
+      cameraCode: 'CAM_TEST_5830',
+      deviceName: 'test5830设备名称',
+      location: 'test5830设备位置',
+      time: '2026-12-25 14:05:31',
+      level: '一级',
+      status: 'handled',
+      handleAttr: 'immediate',
+      opinion: '现场值班人员已核实并劝离',
+      handleTime: '2026-12-25 14:06:18',
+      judge: '正报',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140530006',
+      title: '人员闯入识别',
+      algoInfo: '10002-人员闯入识别-v3',
+      algoId: 10002,
+      deviceId: 'zhanting29',
+      cameraCode: 'CAM_ZT_029B',
+      deviceName: '展厅内部',
+      location: '展厅内部靠后',
+      time: '2026-12-25 14:05:30',
+      level: '',
+      status: 'handled',
+      handleAttr: 'defect',
+      opinion: '门禁磁力锁故障，已生成设备缺陷',
+      handleTime: '2026-12-25 14:06:02',
+      judge: '正报',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140502007',
+      title: '安全帽识别',
+      algoInfo: '9511-安全帽识别-25584',
+      algoId: 9511,
+      deviceId: 'Piczhanting29',
+      cameraCode: 'CAM_ZT_029',
+      deviceName: 'Pic展厅内部',
+      location: 'Pic展厅内部靠后',
+      time: '2026-12-25 14:05:02',
+      level: '一级',
+      status: 'unhandled',
+      handleAttr: '',
+      opinion: '',
+      handleTime: '',
+      judge: '',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140501008',
+      title: '人员闯入检测',
+      algoInfo: '10001-人员闯入检测(EV-VLM-4B)',
+      algoId: 10001,
+      deviceId: 'test5830',
+      cameraCode: 'CAM_TEST_5830',
+      deviceName: 'test5830设备名称',
+      location: 'test5830设备位置',
+      time: '2026-12-25 14:05:01',
+      level: '',
+      status: 'unhandled',
+      handleAttr: '',
+      opinion: '',
+      handleTime: '',
+      judge: '',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140432009',
+      title: '人员闯入检测',
+      algoInfo: '10001-人员闯入检测(EV-VLM-4B)',
+      algoId: 10001,
+      deviceId: 'Piczhanting29',
+      cameraCode: 'CAM_ZT_029',
+      deviceName: 'Pic展厅内部',
+      location: 'Pic展厅内部靠后',
+      time: '2026-12-25 14:04:32',
+      level: '',
+      status: 'unhandled',
+      handleAttr: '',
+      opinion: '',
+      handleTime: '',
+      judge: '',
+      scene: 'hall'
+    },
+    {
+      id: 'ALM20261225140431010',
+      title: '人员闯入检测',
+      algoInfo: '10001-人员闯入检测(EV-VLM-4B)',
+      algoId: 10001,
+      deviceId: 'test5830',
+      cameraCode: 'CAM_TEST_5830',
+      deviceName: 'test5830设备名称',
+      location: 'test5830设备位置',
+      time: '2026-12-25 14:04:31',
+      level: '',
+      status: 'unhandled',
+      handleAttr: '',
+      opinion: '',
+      handleTime: '',
+      judge: '',
+      scene: 'model'
+    }
+  ];
+
+  let statusFilter = 'handled';
+  let attrFilter = 'all';
+  let layoutMode = 'card';
+  let currentView = 'alarm';
+  let activeModalAlarmId = 'ALM20261225140502007';
+
+  /* ================= 离线 SVG 展厅监控画面（贴合截图场景） ================= */
+  function renderSnapshotSvg(alarm, isDetected) {
+    const isModel = alarm.scene === 'model';
+    const boxHtml = isDetected
+      ? `<g>
+          <rect x="210" y="74" width="28" height="48" fill="none" stroke="#EF4444" stroke-width="2"/>
+          <rect x="210" y="62" width="44" height="12" fill="#EF4444" opacity="0.88"/>
+          <text x="214" y="71" fill="#FFFFFF" font-size="8" font-family="sans-serif">人 0.94</text>
+        </g>`
+      : '';
+
+    const scene = isModel
+      ? `<rect x="0" y="0" width="320" height="190" fill="#B8C2CC"/>
+         <path d="M0 190 L90 0 L150 0 L75 190 Z" fill="#E2E8F0"/>
+         <path d="M165 0 Q260 60 220 190 L320 190 L320 0 Z" fill="#64748B"/>
+         <path d="M120 190 Q200 105 170 0" fill="none" stroke="#334155" stroke-width="18"/>
+         <rect x="132" y="88" width="16" height="24" rx="4" fill="#DC2626" transform="rotate(-18 140 100)"/>
+         <rect x="172" y="130" width="18" height="26" rx="4" fill="#F8FAFC" transform="rotate(-12 181 143)"/>`
+      : `<rect x="0" y="0" width="320" height="118" fill="#8EA0B5"/>
+         <rect x="0" y="118" width="320" height="72" fill="#CBD5E1"/>
+         <polygon points="0,12 72,30 72,146 0,175" fill="#1E3A5F"/>
+         <rect x="14" y="48" width="42" height="26" rx="2" fill="#38BDF8" opacity="0.55"/>
+         <polygon points="240,0 320,0 320,190 256,178" fill="#E2E8F0"/>
+         <circle cx="272" cy="40" r="6" fill="#CBD5E1"/>
+         <circle cx="294" cy="64" r="6" fill="#CBD5E1"/>
+         <circle cx="276" cy="96" r="6" fill="#CBD5E1"/>
+         <circle cx="296" cy="126" r="6" fill="#CBD5E1"/>
+         <ellipse cx="152" cy="158" rx="68" ry="22" fill="none" stroke="#94A3B8" stroke-width="2"/>
+         <text x="166" y="110" fill="#334155" font-size="11" font-weight="700" opacity="0.45" font-family="sans-serif">EXTREME</text>
+         <circle cx="224" cy="84" r="5" fill="#1E293B"/>
+         <rect x="218" y="90" width="12" height="20" rx="2" fill="#334155"/>
+         <line x1="221" y1="110" x2="220" y2="120" stroke="#1E293B" stroke-width="2.5"/>
+         <line x1="227" y1="110" x2="228" y2="120" stroke="#1E293B" stroke-width="2.5"/>`;
+
+    return `<svg viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      ${scene}
+      ${boxHtml}
+      <text x="312" y="14" text-anchor="end" fill="#FFFFFF" font-size="9" font-family="monospace" opacity="0.88">${esc(alarm.time)}</text>
+    </svg>`;
+  }
+
+  /* ================= Toast ================= */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3200);
+  }
+
+  /* ================= 筛选与渲染报警记录（卡片 + 列表） ================= */
+  function getFilteredAlarms() {
+    const kw = ($('#deviceSearch').value || '').trim().toLowerCase();
+    return ALARMS.filter((a) => {
+      if (statusFilter === 'handled' && a.status !== 'handled') return false;
+      if (statusFilter === 'unhandled' && a.status !== 'unhandled') return false;
+      if (statusFilter === 'handled' && attrFilter !== 'all' && a.handleAttr !== attrFilter) return false;
+      if (kw && !a.deviceId.toLowerCase().includes(kw)) return false;
+      return true;
+    });
+  }
+
+  function updateAttrCounts() {
+    const handledList = ALARMS.filter((a) => a.status === 'handled');
+    $('#cnt-all').textContent = `(${handledList.length})`;
+    $('#cnt-false_alarm').textContent = `(${handledList.filter((a) => a.handleAttr === 'false_alarm').length})`;
+    $('#cnt-immediate').textContent = `(${handledList.filter((a) => a.handleAttr === 'immediate').length})`;
+    $('#cnt-defect').textContent = `(${handledList.filter((a) => a.handleAttr === 'defect').length})`;
+  }
+
+  function attrPillHtml(attrKey) {
+    const meta = ATTR_META[attrKey];
+    if (!meta) return '';
+    return `<span class="attr-pill ${attrKey}">${meta.name}</span>`;
+  }
+
+  function renderAlarmList() {
+    updateAttrCounts();
+    $('#subAttrFilter').hidden = statusFilter !== 'handled';
+    const list = getFilteredAlarms();
+    $('#totalText').textContent = `共 ${list.length} 条`;
+
+    const isCard = layoutMode === 'card';
+    $('#cardGrid').hidden = !isCard || list.length === 0;
+    $('#tableWrap').hidden = isCard || list.length === 0;
+    $('#emptyBox').hidden = list.length > 0;
+
+    if (!list.length) return;
+
+    if (isCard) {
+      $('#cardGrid').innerHTML = list.map((a) => {
+        const handled = a.status === 'handled';
+        return `<article class="alarm-card" data-open-alarm="${esc(a.id)}">` +
+          `<div class="card-head">` +
+            `<input type="checkbox" onclick="event.stopPropagation()" aria-label="选中报警" />` +
+            `<span class="card-head-title">${esc(a.title)}</span>` +
+          `</div>` +
+          `<div class="card-img-wrap">` +
+            renderSnapshotSvg(a, true) +
+            `<div class="card-img-bar">` +
+              `<span class="card-img-ts">${esc(a.time)}</span>` +
+              `<span class="card-img-status ${handled ? 'handled' : 'unhandled'}"><span class="dot"></span>${handled ? '已处理' : '未处理'}</span>` +
+            `</div>` +
+          `</div>` +
+          `<div class="card-body">` +
+            `<div class="card-kv"><span>设备ID</span><b>${esc(a.deviceId)}</b></div>` +
+            `<div class="card-kv"><span>设备名称</span><b>${esc(a.deviceName)}</b></div>` +
+            `<div class="card-kv"><span>报警位置</span><b>${esc(a.location)}</b></div>` +
+          `</div>` +
+          `<div class="card-foot">` +
+            `<div class="card-foot-left">` +
+              (handled && a.handleAttr ? attrPillHtml(a.handleAttr) : '') +
+            `</div>` +
+            `<button type="button" class="del-link" data-del-alarm="${esc(a.id)}">删除</button>` +
+          `</div>` +
+        `</article>`;
+      }).join('');
+    } else {
+      $('#tableBody').innerHTML = list.map((a) => {
+        const handled = a.status === 'handled';
+        return `<tr data-open-alarm="${esc(a.id)}">` +
+          `<td onclick="event.stopPropagation()"><input type="checkbox" aria-label="选中行"></td>` +
+          `<td>${esc(a.title)}</td>` +
+          `<td>${esc(a.deviceId)}</td>` +
+          `<td>${esc(a.deviceName)}</td>` +
+          `<td>${esc(a.location)}</td>` +
+          `<td style="font-variant-numeric:tabular-nums">${esc(a.time)}</td>` +
+          `<td><div class="tbl-thumb">${renderSnapshotSvg(a, true)}</div></td>` +
+          `<td><div class="tbl-status"><span class="tbl-status-main ${handled ? 'handled' : 'unhandled'}"><span class="dot"></span>${handled ? '已处理' : '未处理'}</span>${handled && a.handleAttr ? attrPillHtml(a.handleAttr) : ''}</div></td>` +
+          `<td onclick="event.stopPropagation()"><button type="button" class="del-link" data-del-alarm="${esc(a.id)}">删除</button></td>` +
+        `</tr>`;
+      }).join('');
+    }
+  }
+
+  /* ================= 报警详情弹窗交互 ================= */
+  const detailModal = $('#detailModal');
+  const dmOpinionInput = $('#dmOpinionInput');
+  const dmOpinionCnt = $('#dmOpinionCnt');
+  const dmAttrErr = $('#dmAttrErr');
+
+  function syncAttrRadioStyles() {
+    $$('.attr-radio-item', $('#dmAttrGroup')).forEach((lbl) => {
+      const inp = lbl.querySelector('input');
+      lbl.classList.toggle('checked', inp.checked);
+    });
+  }
+
+  function openDetailModal(alarmId) {
+    const idx = ALARMS.findIndex((a) => a.id === alarmId);
+    const alarm = ALARMS[idx >= 0 ? idx : 0];
+    activeModalAlarmId = alarm.id;
+
+    $('#dmTitle').textContent = alarm.title;
+    $('#dmAlgo').textContent = alarm.algoInfo;
+    $('#dmAlarmId').textContent = alarm.id;
+    $('#dmTime').textContent = alarm.time;
+    $('#dmLoc').textContent = alarm.location;
+    $('#dmOrigImg').innerHTML = renderSnapshotSvg(alarm, false);
+    $('#dmAlarmImg').innerHTML = renderSnapshotSvg(alarm, true);
+
+    $('#btnPrevAlarm').disabled = idx <= 0;
+    $('#btnNextAlarm').disabled = idx < 0 || idx >= ALARMS.length - 1;
+
+    const handled = alarm.status === 'handled';
+    $('#unhandledBlock').hidden = handled;
+    $('#handledBlock').hidden = !handled;
+    dmAttrErr.hidden = true;
+
+    if (handled) {
+      const meta = ATTR_META[alarm.handleAttr];
+      const pill = $('#dmHandledAttrPill');
+      if (meta) {
+        pill.hidden = false;
+        pill.className = `attr-pill ${alarm.handleAttr}`;
+        pill.textContent = meta.name;
+      } else {
+        pill.hidden = true;
+      }
+      $('#dmHandledTime').textContent = alarm.handleTime || '2026-12-25 14:10:05';
+      $('#dmHandledOpinion').textContent = alarm.opinion || '--';
+    } else {
+      dmOpinionInput.value = '';
+      dmOpinionCnt.textContent = '0/50';
+      $$('input[name="handleAttr"]').forEach((r) => { r.checked = false; });
+      syncAttrRadioStyles();
+    }
+
+    detailModal.hidden = false;
+    initAnnotations();
+  }
+
+  function closeDetailModal() {
+    detailModal.hidden = true;
+    if (currentView === 'modal') {
+      currentView = 'alarm';
+      syncBarActive();
+      history.replaceState(null, '', '#alarm');
+    }
+  }
+
+  dmOpinionInput.addEventListener('input', () => {
+    dmOpinionCnt.textContent = `${dmOpinionInput.value.length}/50`;
+  });
+
+  $$('input[name="handleAttr"]').forEach((r) => {
+    r.addEventListener('change', () => {
+      dmAttrErr.hidden = true;
+      syncAttrRadioStyles();
+    });
+  });
+
+  $('#btnDoHandle').addEventListener('click', () => {
+    const selected = document.querySelector('input[name="handleAttr"]:checked');
+    if (!selected) {
+      dmAttrErr.hidden = false;
+      toast('请先选择处理属性（误报 / 立即处理 / 生成缺陷）');
+      return;
+    }
+    const alarm = ALARMS.find((a) => a.id === activeModalAlarmId);
+    if (!alarm) return;
+    const attrKey = selected.value;
+    const meta = ATTR_META[attrKey];
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const timeStr = `2026-12-25 ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    alarm.status = 'handled';
+    alarm.handleAttr = attrKey;
+    alarm.opinion = dmOpinionInput.value.trim();
+    alarm.handleTime = timeStr;
+
+    openDetailModal(alarm.id);
+    renderAlarmList();
+    toast(`处理成功（${meta.name}），已触发状态推送：alarmId=${alarm.id}, handleType=${meta.code}`);
+  });
+
+  $('#btnPrevAlarm').addEventListener('click', () => {
+    const idx = ALARMS.findIndex((a) => a.id === activeModalAlarmId);
+    if (idx > 0) openDetailModal(ALARMS[idx - 1].id);
+  });
+  $('#btnNextAlarm').addEventListener('click', () => {
+    const idx = ALARMS.findIndex((a) => a.id === activeModalAlarmId);
+    if (idx >= 0 && idx < ALARMS.length - 1) openDetailModal(ALARMS[idx + 1].id);
+  });
+
+  $('#btnCloseDetail').addEventListener('click', closeDetailModal);
+  detailModal.addEventListener('mousedown', (e) => {
+    if (e.target === detailModal) closeDetailModal();
+  });
+  $('#btnSnap').addEventListener('click', () => toast('已抓取当前报警图片（保留原功能）'));
+  $('#btnCopyAlgo').addEventListener('click', () => toast('已复制算法信息'));
+
+  /* 列表/卡片点击事件 */
+  function onAlarmContainerClick(e) {
+    const delBtn = e.target.closest('[data-del-alarm]');
+    if (delBtn) {
+      e.stopPropagation();
+      toast('演示原型不执行实际删除');
+      return;
+    }
+    const card = e.target.closest('[data-open-alarm]');
+    if (!card) return;
+    currentView = 'modal';
+    syncBarActive();
+    openDetailModal(card.dataset.openAlarm);
+    history.replaceState(null, '', '#modal');
+  }
+  $('#cardGrid').addEventListener('click', onAlarmContainerClick);
+  $('#tableBody').addEventListener('click', onAlarmContainerClick);
+
+  /* 筛选控件事件 */
+  $('#statusTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-status]');
+    if (!btn) return;
+    statusFilter = btn.dataset.status;
+    if (statusFilter !== 'handled') {
+      attrFilter = 'all';
+      $$('#attrTabs .sub-attr-btn').forEach((b) => b.classList.toggle('active', b.dataset.attr === 'all'));
+    }
+    $$('#statusTabs .tab-group-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderAlarmList();
+  });
+
+  $('#attrTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-attr]');
+    if (!btn) return;
+    attrFilter = btn.dataset.attr;
+    $$('#attrTabs .sub-attr-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderAlarmList();
+  });
+
+  $('#viewSwitch').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-layout]');
+    if (!btn) return;
+    layoutMode = btn.dataset.layout;
+    $$('#viewSwitch .view-switch-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    renderAlarmList();
+    initAnnotations();
+  });
+
+  $('#deviceSearch').addEventListener('input', renderAlarmList);
+  $('#btnQuery').addEventListener('click', () => { renderAlarmList(); toast('已按当前条件刷新列表'); });
+  $('#btnResetFilter').addEventListener('click', () => {
+    statusFilter = 'all';
+    attrFilter = 'all';
+    $('#deviceSearch').value = '';
+    $$('#statusTabs .tab-group-btn').forEach((b) => b.classList.toggle('active', b.dataset.status === 'all'));
+    $$('#attrTabs .sub-attr-btn').forEach((b) => b.classList.toggle('active', b.dataset.attr === 'all'));
+    renderAlarmList();
+    toast('筛选条件已重置');
+  });
+  $('#btnMoreOps').addEventListener('click', () => toast('更多操作：全部导出 / 全部删除 / 导出 / 批量处理 / 删除'));
+
+  /* 原型演示胶囊 */
+  $('#demoOpenUnhandled').addEventListener('click', () => {
+    const target = ALARMS.find((a) => a.status === 'unhandled') || ALARMS[6];
+    target.status = 'unhandled';
+    target.handleAttr = '';
+    currentView = 'modal';
+    syncBarActive();
+    openDetailModal(target.id);
+  });
+  $('#demoOpenHandled').addEventListener('click', () => {
+    const target = ALARMS.find((a) => a.status === 'handled') || ALARMS[0];
+    currentView = 'modal';
+    syncBarActive();
+    openDetailModal(target.id);
+  });
+  $('#demoSwitchUnhandled').addEventListener('click', () => {
+    const alarm = ALARMS.find((a) => a.id === activeModalAlarmId);
+    if (!alarm) return;
+    alarm.status = 'unhandled';
+    alarm.handleAttr = '';
+    alarm.opinion = '';
+    openDetailModal(alarm.id);
+    renderAlarmList();
+  });
+  $('#demoSwitchHandled').addEventListener('click', () => {
+    const alarm = ALARMS.find((a) => a.id === activeModalAlarmId);
+    if (!alarm) return;
+    alarm.status = 'handled';
+    if (!alarm.handleAttr) alarm.handleAttr = 'defect';
+    if (!alarm.opinion) alarm.opinion = '已同步现场班组生成整改缺陷单';
+    if (!alarm.handleTime) alarm.handleTime = '2026-12-25 14:10:05';
+    openDetailModal(alarm.id);
+    renderAlarmList();
+  });
+  $('#demoViewPushApi').addEventListener('click', () => go('api'));
+
+  /* 复制 JSON 示例 */
+  $$('[data-copy-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pre = document.getElementById(btn.dataset.copyId);
+      if (!pre) return;
+      navigator.clipboard?.writeText(pre.textContent).then(
+        () => toast('已复制 JSON 示例到剪贴板'),
+        () => toast('请手动选择复制')
+      );
+    });
+  });
+
+  /* ================= 路由、定位钩子与视图切换 ================= */
+  const OVERLAY_HOOKS = {
+    openUnhandled: () => {
+      const target = ALARMS.find((a) => a.status === 'unhandled') || ALARMS[6];
+      target.status = 'unhandled';
+      openDetailModal(target.id);
+    },
+    openHandled: () => {
+      const target = ALARMS.find((a) => a.status === 'handled') || ALARMS[0];
+      openDetailModal(target.id);
+    },
+    showHandledFilter: () => {
+      statusFilter = 'handled';
+      $$('#statusTabs .tab-group-btn').forEach((b) => b.classList.toggle('active', b.dataset.status === 'handled'));
+      renderAlarmList();
+    },
+    showTableView: () => {
+      statusFilter = 'handled';
+      layoutMode = 'table';
+      $$('#statusTabs .tab-group-btn').forEach((b) => b.classList.toggle('active', b.dataset.status === 'handled'));
+      $$('#viewSwitch .view-switch-btn').forEach((b) => b.classList.toggle('active', b.dataset.layout === 'table'));
+      renderAlarmList();
+      initAnnotations();
+    },
+    scrollApiCallback: () => $('#api-sec-callback').scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    scrollApiStatus: () => $('#api-sec-status').scrollIntoView({ behavior: 'smooth', block: 'start' })
+  };
+
+  function syncBarActive() {
+    $$('.proto-btn[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === currentView));
+  }
+
+  function go(key, updateHash = true) {
+    if (!['alarm', 'modal', 'api', 'spec'].includes(key)) key = 'alarm';
+    currentView = key;
+    const isApp = key === 'alarm' || key === 'modal';
+    $('#app-shell').hidden = !isApp;
+    $('#view-api').hidden = key !== 'api';
+    $('#view-spec').hidden = key !== 'spec';
+
+    if (key === 'modal') {
+      const target = ALARMS.find((a) => a.status === 'unhandled') || ALARMS[6];
+      openDetailModal(target.id);
+    } else {
+      detailModal.hidden = true;
+    }
+
+    syncBarActive();
+    if (updateHash) history.replaceState(null, '', '#' + key);
+    window.scrollTo(0, 0);
+  }
+
+  /* ================= 评审态 / 纯净态 ================= */
+  function setCleanMode(isClean) {
+    document.body.classList.toggle('mode-clean', isClean);
+    const btn = $('#modeToggle');
+    btn.classList.toggle('mode-on', !isClean);
+    btn.setAttribute('aria-pressed', String(!isClean));
+    btn.textContent = isClean ? '纯净态' : '评审态';
+  }
+  $('#modeToggle').addEventListener('click', () => {
+    setCleanMode(!document.body.classList.contains('mode-clean'));
+  });
+
+  /* ================= 红标角标与右侧抽屉 ================= */
+  function initAnnotations() {
+    $$('[data-note]').forEach((el) => {
+      if (el.dataset.noteReady === '1') return;
+      const n = NOTE_MAP[el.dataset.note];
+      if (!n) return;
+      el.dataset.noteReady = '1';
+      el.classList.add('annot-host');
+      const badge = document.createElement('button');
+      badge.type = 'button';
+      const pos = el.dataset.notePos || '';
+      badge.className = 'annot-badge' +
+        (pos === 'right' ? ' right' : '') +
+        (pos === 'inline' ? ' inline' : '');
+      badge.textContent = n.no || n.id;
+      badge.title = `${n.no || n.id} · ${n.title}`;
+      badge.setAttribute('aria-label', `查看需求 ${n.no || n.id} ${n.title}`);
+      badge.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openNote(n.id);
+      });
+      el.appendChild(badge);
+    });
+  }
+
+  const drawer = $('#specDrawer');
+  function openNote(id) {
+    const n = NOTE_MAP[id];
+    if (!n) return;
+    const order = SPEC.notes.map((x) => x.id);
+    const idx = order.indexOf(id);
+    const prev = order[(idx - 1 + order.length) % order.length];
+    const next = order[(idx + 1) % order.length];
+
+    const metaChips = [
+      n.loc && `<span class="meta-pill">位置：${esc(n.loc)}</span>`,
+      n.priority && `<span class="meta-pill">优先级：${esc(n.priority)}</span>`,
+      n.owner && `<span class="meta-pill">负责：${esc(n.owner)}</span>`
+    ].filter(Boolean).join('');
+
+    const afterCls = n.type === '新增' ? 'add' : (n.type === '保持' ? 'keep' : 'new');
+    const afterLab = n.type === '新增' ? '新增内容' : (n.type === '保持' ? '保持要求' : '改后');
+    const baHtml = `<div class="ba-stack">` +
+      (n.before ? `<div class="ba-box old"><span class="ba-lab">改前</span><div>${esc(n.before)}</div></div>` : '') +
+      (n.after ? `<div class="ba-box ${afterCls}"><span class="ba-lab">${afterLab}</span><div>${esc(n.after)}</div></div>` : '') +
+      `</div>`;
+
+    const rulesHtml = (n.rules && n.rules.length)
+      ? `<div class="drawer-sec"><h4>关键规则</h4><ol>${n.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ol></div>`
+      : '';
+    const acceptHtml = (n.accept && n.accept.length)
+      ? `<div class="drawer-sec"><h4>验收标准</h4><ul class="check-list">${n.accept.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>`
+      : '';
+
+    const locText = n.view === 'api' ? '查看接口定义' : '定位到原型';
+    drawer.innerHTML =
+      `<div class="drawer-head">` +
+        `<div class="drawer-num">${esc(n.no || n.id)}</div>` +
+        `<div><div class="drawer-kicker">${esc(n.group)} · ${esc(n.type)}</div><h3 id="drawerTitle">${esc(n.title)}</h3></div>` +
+        `<button class="drawer-close" type="button" data-close-drawer aria-label="关闭">×</button>` +
+      `</div>` +
+      `<div class="drawer-body">${metaChips ? `<div class="meta-row">${metaChips}</div>` : ''}${baHtml}${rulesHtml}${acceptHtml}</div>` +
+      `<div class="drawer-foot">` +
+        `<div class="drawer-nav">` +
+          `<button class="ev-btn" type="button" data-prev="${esc(prev)}">上一条</button>` +
+          `<button class="ev-btn" type="button" data-next="${esc(next)}">下一条</button>` +
+        `</div>` +
+        `<button class="ev-btn primary" type="button" data-locate="${esc(n.id)}">${locText}</button>` +
+      `</div>`;
+
+    if (!drawer.open) drawer.showModal();
+  }
+
+  function closeDrawer() { if (drawer.open) drawer.close(); }
+
+  function locateNote(id, silent = false) {
+    const n = NOTE_MAP[id];
+    if (!n || !n.view) return;
+    closeDrawer();
+    setCleanMode(false);
+    go(n.view, !silent);
+    if (n.overlay && OVERLAY_HOOKS[n.overlay]) OVERLAY_HOOKS[n.overlay]();
+    setTimeout(() => {
+      const el = document.querySelector(`[data-note="${id}"]`);
+      if (!el) return;
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      el.classList.remove('annot-flash');
+      void el.offsetWidth;
+      el.classList.add('annot-flash');
+      setTimeout(() => el.classList.remove('annot-flash'), 1900);
+      if (silent) toast(`已定位到 ${n.no || n.id} · ${n.title}`);
+    }, 120);
+  }
+
+  drawer.addEventListener('click', (e) => {
+    if (e.target === drawer) { closeDrawer(); return; }
+    const hit = e.target.closest('[data-close-drawer],[data-prev],[data-next],[data-locate]');
+    if (!hit) return;
+    if (hit.hasAttribute('data-close-drawer')) closeDrawer();
+    else if (hit.dataset.prev) openNote(hit.dataset.prev);
+    else if (hit.dataset.next) openNote(hit.dataset.next);
+    else if (hit.dataset.locate) locateNote(hit.dataset.locate);
+  });
+
+  /* ================= 渲染独立需求清单页 ================= */
+  function renderSpecDoc() {
+    const m = SPEC.meta;
+    const groups = SPEC.groups || [...new Set(SPEC.notes.map((n) => n.group))];
+    $('#specCountBadge').textContent = `(${SPEC.notes.length})`;
+
+    const baselineHtml = `<div class="baseline">${m.baseline.map((b) =>
+      `<div class="baseline-item"><span class="baseline-label">${esc(b.label)}</span><span class="baseline-value">${esc(b.value)}</span></div>`
+    ).join('')}</div>`;
+
+    const nonGoalsHtml = `<div class="nongoals"><div class="nongoals-title">本次不做（边界声明）</div><ul>${m.nonGoals.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`;
+
+    const bodyHtml = groups.map((g) => {
+      const items = SPEC.notes.filter((n) => n.group === g);
+      if (!items.length) return '';
+      const head = `<tr class="group-hd"><th colspan="4">${esc(g)}</th></tr>`;
+      const rows = items.map((n) => {
+        const cls = TYPE_CLASS[n.type] || 'keep';
+        const afterTagCls = n.type === '新增' ? 'add' : 'after';
+        const afterTagTxt = n.type === '新增' ? '新增' : '改后';
+        const diffLines = [
+          n.before ? `<div class="ba-inline"><span class="tag">改前</span><span class="txt-old">${esc(n.before)}</span></div>` : '',
+          n.after ? `<div class="ba-inline"><span class="tag ${afterTagCls}">${afterTagTxt}</span><span class="txt-new">${esc(n.after)}</span></div>` : '',
+          (n.rules && n.rules.length) ? `<div class="rule-hint">规则：${esc(n.rules[0])}${n.rules.length > 1 ? `（共 ${n.rules.length} 条，点此行看详情）` : ''}</div>` : ''
+        ].join('');
+        return `<tr class="spec-row" data-note-row="${esc(n.id)}">` +
+          `<td><button class="no-btn" type="button" data-locate-btn="${esc(n.id)}" title="点击定位">${esc(n.no || n.id)}</button></td>` +
+          `<td><b>${esc(n.title)}</b>${n.loc ? `<div class="rule-hint">${esc(n.loc)}</div>` : ''}</td>` +
+          `<td><span class="type-pill ${cls}">${esc(n.type)}</span></td>` +
+          `<td>${diffLines}</td>` +
+        `</tr>`;
+      }).join('');
+      return `<tbody>${head}${rows}</tbody>`;
+    }).join('');
+
+    $('#specDocRoot').innerHTML =
+      `<div class="dp-kicker">${esc(m.kicker)}</div>` +
+      `<h1>${esc(m.title)}</h1>` +
+      `<p class="dp-sub">${esc(m.summary)}</p>` +
+      `<div class="dp-meta"><span>版本 <b>${esc(m.version)}</b></span><span>更新于 <b>${esc(m.updated)}</b></span><span>共 <b>${SPEC.notes.length}</b> 项改动</span></div>` +
+      baselineHtml +
+      nonGoalsHtml +
+      `<div class="legend-bar">` +
+        `<span><button class="no-btn" type="button" style="cursor:default">01</button> 点击编号直接定位原型/接口</span>` +
+        `<span>点击任意行展开规则与验收标准</span>` +
+        `<span><span data-proto-only style="cursor:default">演示项</span> 开发不实现</span>` +
+      `</div>` +
+      `<table class="spec-table">` +
+        `<colgroup><col style="width:64px"><col style="width:240px"><col style="width:82px"><col></colgroup>` +
+        `<thead><tr><th>编号</th><th>改动点</th><th>类型</th><th>改前 → 改后</th></tr></thead>` +
+        bodyHtml +
+      `</table>`;
+  }
+
+  $('#specDocRoot').addEventListener('click', (e) => {
+    const locBtn = e.target.closest('[data-locate-btn]');
+    if (locBtn) { e.stopPropagation(); locateNote(locBtn.dataset.locateBtn); return; }
+    const row = e.target.closest('[data-note-row]');
+    if (row) openNote(row.dataset.noteRow);
+  });
+
+  /* ================= 初始化 ================= */
+  $$('.proto-btn[data-view]').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !drawer.open && !detailModal.hidden) closeDetailModal();
+  });
+
+  renderAlarmList();
+  renderSpecDoc();
+  initAnnotations();
+
+  const params = new URLSearchParams(location.search);
+  setCleanMode(params.get('mode') === 'clean');
+
+  const initHash = location.hash ? location.hash.slice(1) : '';
+  if (NOTE_MAP[initHash] && NOTE_MAP[initHash].view) {
+    locateNote(initHash, true);
+  } else if (['alarm', 'modal', 'api', 'spec'].includes(initHash)) {
+    go(initHash, false);
+  } else {
+    go('alarm', false);
+  }
+})();
+</script>
+</body>
+</html>
